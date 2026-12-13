@@ -1,7 +1,7 @@
 -- @name    Lua Commander
 -- @desc    Two-panel file manager for the console (telnet / USB-COM), like mc
 -- @author  nilka
--- @version 1.1
+-- @version 1.2
 -- @icon    directory
 
 -- Запуск з консолі: `lc [DIR [DIR2]]` (вбудована /rom/bin — у PATH); ліва панель — поточна папка або DIR.
@@ -73,8 +73,29 @@ local function ulen(s)
     return utf8.len(s) or #s
 end
 
+-- Невалідний UTF-8 (бінарні файли, дивні імена) -> '.' замість поганих байтів: інакше utf8.offset кидає помилку
+local function clean(s)
+    if utf8.len(s) then return s end
+    local out, i, n = {}, 1, #s
+    while i <= n do
+        local c = s:byte(i)
+        local len = c < 0x80 and 1 or (c >= 0xC2 and c < 0xE0) and 2 or (c >= 0xE0 and c < 0xF0) and 3
+            or (c >= 0xF0 and c < 0xF5) and 4 or 0
+        local seq = len > 0 and s:sub(i, i + len - 1)
+        if seq and #seq == len and utf8.len(seq) then
+            out[#out + 1] = seq
+            i = i + len
+        else
+            out[#out + 1] = "."
+            i = i + 1
+        end
+    end
+    return table.concat(out)
+end
+
 -- Обрізати / доповнити пробілами до w символів
 local function fit(s, w)
+    s = clean(s)
     local n = ulen(s)
     if n > w then
         if w <= 1 then return string.sub(s, 1, w) end
@@ -86,6 +107,7 @@ end
 
 -- Обрізати зліва (довгі шляхи): "...кінець"
 local function fitLeft(s, w)
+    s = clean(s)
     local n = ulen(s)
     if n <= w then return s end
     local start = utf8.offset(s, n - w + 2) or 1
@@ -517,6 +539,9 @@ end
 -- Перегляд файлу: ↑↓ PgUp PgDn Home End, q / Esc / F3 — назад
 local function view(path)
     local f = io.open(path, "rb")
+    if not f and io.popen then -- віртуальні файли (/proc) на старих прошивках io.open не відкриває — через cat
+        f = io.popen("cat '" .. path:gsub("'", "'\\''") .. "'")
+    end
     if not f then
         say(_("Can't open %s", path), true)
         return
@@ -526,6 +551,7 @@ local function view(path)
     local lines = {}
     for l in (data .. "\n"):gmatch("(.-)\r?\n") do
         lines[#lines + 1] = l:gsub("[%z\1-\8\11-\31\127]", "."):gsub("\t", "    ")
+        if #lines >= 20000 then break end
     end
     if lines[#lines] == "" then lines[#lines] = nil end
     local top, page = 1, ROWS - 1

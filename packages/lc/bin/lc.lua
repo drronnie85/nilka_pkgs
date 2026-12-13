@@ -1,7 +1,7 @@
 -- @name    Lua Commander
 -- @desc    Two-panel file manager for the console (telnet / USB-COM), like mc
 -- @author  nilka
--- @version 1.2
+-- @version 1.3
 -- @icon    directory
 
 -- Запуск з консолі: `lc [DIR [DIR2]]` (вбудована /rom/bin — у PATH); ліва панель — поточна папка або DIR.
@@ -292,7 +292,7 @@ local function drawPanel(i)
     term.reset()
 end
 
-local KEYS = { { "1", _("Help") }, { "3", _("View") }, { "5", _("Copy") }, { "6", _("Move") },
+local KEYS = { { "1", _("Help") }, { "3", _("View") }, { "4", _("Edit") }, { "5", _("Copy") }, { "6", _("Move") },
                { "7", _("Mkdir") }, { "8", _("Delete") }, { "0", _("Quit") } }
 
 local function drawBar()
@@ -579,6 +579,30 @@ local function view(path)
     term.clear()
 end
 
+-- Редактор: $EDITOR або nano (пакетна чи вбудована команда), якщо є в PATH. Дочірня програма бере термінал
+-- (os.execute без захоплення), потім lc повертає свій екран.
+local function shq(s)
+    return "'" .. s:gsub("'", "'\\''") .. "'"
+end
+
+local function edit(path)
+    local ed = os.getenv("EDITOR")
+    if not ed or ed == "" then ed = "nano" end
+    if not os.execute("which " .. shq(ed) .. " > /dev/null 2>&1") then
+        say(_("Editor %s is not installed", ed), true)
+        return false
+    end
+    term.reset()
+    term.cursor(true)
+    flush()
+    term.alt_screen(false)
+    os.execute(ed .. " " .. shq(path))
+    term.alt_screen(true)
+    term.cursor(false)
+    term.clear()
+    return true
+end
+
 local function help()
     term.clear()
     term.move(1, 1)
@@ -593,6 +617,7 @@ local function help()
         { "Space, Insert", _("mark (several — for copy / move / delete)") },
         { "+ / -", _("mark all / unmark") },
         { "F3, 3", _("view file") },
+        { "F4, 4", _("edit file ($EDITOR or nano)") },
         { "F5, 5", _("copy to the other panel (path can be changed)") },
         { "F6, 6", _("move / rename") },
         { "F7, 7", _("new folder") },
@@ -668,6 +693,14 @@ while true do
     elseif k == "f3" or k == "3" then
         local it = current(p)
         if it and not it.dir then view(join(p.path, it.name)) end
+    elseif k == "f4" or k == "4" then
+        local it = current(p)
+        if it and not it.dir and not it.up then
+            if edit(join(p.path, it.name)) then
+                reload(p, it.name)
+                reload(panels[3 - active], current(panels[3 - active]) and current(panels[3 - active]).name)
+            end
+        end
     elseif k == "f5" or k == "5" then transfer(false)
     elseif k == "f6" or k == "6" then transfer(true)
     elseif k == "f7" or k == "7" then mkdir()
@@ -676,7 +709,7 @@ while true do
         local o = panels[3 - active]
         o.path = p.path
         reload(o)
-    elseif k == "f2" or k == "f4" or k == "f9" then
+    elseif k == "f2" or k == "f9" then
         say(_("Key %s is not used", k))
     elseif k == "ctrl+r" then
         reload(p, current(p) and current(p).name)

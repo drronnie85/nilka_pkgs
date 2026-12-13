@@ -10,6 +10,7 @@ pkg search            # що є ([i] встановлено, [u] є оновле
 pkg install asteroids # з залежностями, перевірка sha256
 pkg upgrade           # оновити все встановлене
 pkg remove NAME       # дані застосунку лишаються; pkg purge NAME — разом з ними
+pkg autoremove        # бібліотеки, від яких більше ніхто не залежить
 ```
 
 Цей репозиторій — джерело за замовчуванням. Інші додаються через `pkg source add URL` (список —
@@ -23,8 +24,10 @@ pkg remove NAME       # дані застосунку лишаються; pkg pu
 | `cat` | Кіт-барабанщик |
 | `climate` | Кондиціонери Home Assistant через MQTT (міст у HA — `ha_automation.yaml` у пакеті) |
 | `craters` | Карта OSM: тап — вибух, кратер лишається назавжди |
-| `lc` | Lua Commander — двопанельний файловий менеджер для консолі, як mc (команда `lc`) |
-| `tracker` | Мапа OSM з координатами GPS-модуля (NMEA через UART) |
+| `gps` | Бібліотека: GPS-модуль (NMEA GGA/RMC) поверх `uart` — `require("gps")` |
+| `lc` | Lua Commander — двопанельний файловий менеджер для консолі, як mc (команда `lc`; F4 — `nano`) |
+| `tracker` | Мапа OSM з координатами GPS-модуля (залежить від `gps`) |
+| `uart` | Бібліотека: UART плати або модуля розширення (Knob) — `require("uart")` |
 
 ## Структура
 
@@ -32,9 +35,14 @@ pkg remove NAME       # дані застосунку лишаються; pkg pu
 packages/NAME/install.lua   опис пакета (name, version, title, desc, author, main, desktop, depends, ...)
 packages/NAME/app/...       -> /home/apps/NAME (застосунок)
 packages/NAME/bin/...       -> /home/bin (команди оболонки, у PATH)
+packages/NAME/lib/...       -> /home/lib (спільні Lua-бібліотеки, у package.path; require з будь-якого скрипта)
 pkgs/NAME-VERSION.zip       зібрані пакети
 index.lua                   індекс: return { packages = { {name, version, title, desc, author, depends, file, size, sha256}, ... } }
 ```
+
+Залежності — `depends = { "gps>=1.0" }` в `install.lua`: `pkg install` ставить ланцюжок (tracker -> gps -> uart),
+`pkg remove` не дає видалити те, від чого залежать інші (`-f` — примусово). Бібліотеки потребують прошивки nilka
+від 2026.12.13 (папка `lib/`).
 
 Формат `install.lua` і хуки (install/upgrade/remove) — `docs/lua-api.md` у nilka, розділ «pkg — пакети».
 

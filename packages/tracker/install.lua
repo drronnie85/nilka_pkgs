@@ -1,7 +1,8 @@
 -- Пакет nilka: Tracker. Типове встановлення: app/ -> /home/apps/tracker, ярлик на робочому столі.
 return {
     name = "tracker",
-    version = "1.2",
+    version = "1.3",
+    depends = { "gps>=1.0" },
     title = { en = "Tracker", uk = "Трекер" },
     desc = { en = "OSM map with GPS module coordinates (NMEA over UART); tiles are cached", uk = "Мапа OSM з координатами GPS-модуля (NMEA через UART); тайли кешуються" },
     author = "Андрій Ситников (drronnie85)",

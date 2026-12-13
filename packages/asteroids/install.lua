@@ -7,6 +7,4 @@ return {
     author = "Andrii \"and3rson\" Dunai (KeiraOS); nilka port",
     main = "asteroids.lua",
     desktop = { "asteroids.lua" },
-    -- раніше лежав у /flash/lua: налаштування й стан переносяться
-    migrate = { "/flash/lua/asteroids/asteroids.lua" },
 }

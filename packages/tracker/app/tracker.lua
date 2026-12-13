@@ -1,7 +1,7 @@
 -- @name    Tracker
 -- @desc    OSM map with GPS module coordinates (NMEA over UART); tiles are cached
 -- @author  Андрій Ситников (drronnie85)
--- @version 1.1
+-- @version 1.2
 -- @icon    gps
 -- @config  baud select "GPS baud rate" default=9600 options=4800,9600,19200,38400,57600,115200 help="UART speed of the GPS module (BN-220: 9600)"
 -- @config  tiles text "Tile server" default=https://a.tile.openstreetmap.org/%s.png help="Tile URL; %s is z/x/y"
@@ -11,7 +11,7 @@
         C, D    - маштабування
         B       - вихід
         Start   - перейти на координати з GPS (при наявності)
-    Стан (координати, масштаб) — state, тайли — fs.data_dir()/tiles (/home/appdata/flash/lua/tracker/...)
+    Стан (координати, масштаб) — state, тайли — fs.data_dir()/tiles (/home/appdata/home/apps/tracker/...)
 --]]
 
 lilka.show_fps = true

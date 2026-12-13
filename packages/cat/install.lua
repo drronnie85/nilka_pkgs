@@ -7,6 +7,4 @@ return {
     author = "nilka",
     main = "cat.lua",
     desktop = { "cat.lua" },
-    -- раніше лежав у /flash/lua: налаштування й стан переносяться
-    migrate = { "/flash/lua/cat/cat.lua" },
 }

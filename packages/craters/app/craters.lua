@@ -1,7 +1,7 @@
 -- @name    Craters
 -- @desc    OSM map: tap to blow it up, the crater stays forever
 -- @author  nilka
--- @version 1.1
+-- @version 1.2
 -- @icon    icon.png
 -- @config  radius number "Blast size" default=28 min=8 max=90 step=2 unit=px help="Crater radius on screen at the moment of the blast (zoomed out — smaller, zoomed in — bigger)"
 -- @config  sound  bool   "Sound"      default=true
@@ -194,7 +194,7 @@ end
 
 local boomSound
 if audio and audio.available and cfg.sound ~= false then
-    for _i, p in ipairs({ "/flash/lua/asteroids/resources/boom.wav", "/sd/lua/asteroids/resources/boom.wav" }) do
+    for _i, p in ipairs({ "/home/apps/asteroids/resources/boom.wav", "/flash/apps/asteroids/resources/boom.wav" }) do
         if fs.exists(p) then
             boomSound = audio.load(p)
             if boomSound then break end

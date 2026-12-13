@@ -24,10 +24,8 @@ pkg autoremove        # бібліотеки, від яких більше ні�
 | `cat` | Кіт-барабанщик |
 | `climate` | Кондиціонери Home Assistant через MQTT (міст у HA — `ha_automation.yaml` у пакеті) |
 | `craters` | Карта OSM: тап — вибух, кратер лишається назавжди |
-| `gps` | Бібліотека: GPS-модуль (NMEA GGA/RMC) поверх `uart` — `require("gps")` |
 | `lc` | Lua Commander — двопанельний файловий менеджер для консолі, як mc (команда `lc`; F4 — `nano`) |
-| `tracker` | Мапа OSM з координатами GPS-модуля (залежить від `gps`) |
-| `uart` | Бібліотека: UART плати або модуля розширення (Knob) — `require("uart")` |
+| `tracker` | Мапа OSM з координатами GPS-модуля (NMEA через UART) |
 
 ## Структура
 
@@ -40,7 +38,7 @@ pkgs/NAME-VERSION.zip       зібрані пакети
 index.lua                   індекс: return { packages = { {name, version, title, desc, author, depends, file, size, sha256}, ... } }
 ```
 
-Залежності — `depends = { "gps>=1.0" }` в `install.lua`: `pkg install` ставить ланцюжок (tracker -> gps -> uart),
+Залежності — `depends = { "NAME>=1.0" }` в `install.lua`: `pkg install` ставить увесь ланцюжок залежностей,
 `pkg remove` не дає видалити те, від чого залежать інші (`-f` — примусово). Бібліотеки потребують прошивки nilka
 від 2026.12.13 (папка `lib/`).
 

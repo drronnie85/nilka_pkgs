@@ -3,6 +3,7 @@
 -- @author  Andrii "and3rson" Dunai
 -- @version 1.0
 -- @icon    game
+-- @requires screen
 --[[
 
        mm                                                      mm mm                          mm

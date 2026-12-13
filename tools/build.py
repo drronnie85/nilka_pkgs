@@ -84,6 +84,9 @@ def build(pdir):
     deps = lua_list(src, "depends")
     if deps:
         entry["depends"] = deps
+    req = lua_list(src, "requires")
+    if req:
+        entry["requires"] = req
     print(f"{zname}: {len(files)} files, {len(data)} bytes")
     return entry
 
@@ -96,7 +99,7 @@ def main():
     for f in os.listdir(OUT):  # старі версії
         if f.endswith(".zip") and f not in keep:
             os.remove(os.path.join(OUT, f))
-    order = ["name", "version", "title", "desc", "author", "depends", "file", "size", "sha256"]
+    order = ["name", "version", "title", "desc", "author", "depends", "requires", "file", "size", "sha256"]
     lines = ["-- Індекс репозиторію пакетів nilka (згенеровано tools/build.py — не редагувати вручну)",
              "return {", '    name = "nilka_pkgs",', "    packages = {"]
     for e in entries:

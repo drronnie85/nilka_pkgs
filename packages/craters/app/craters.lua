@@ -6,6 +6,7 @@
 -- @config  radius number "Blast size" default=28 min=8 max=90 step=2 unit=px help="Crater radius on screen at the moment of the blast (zoomed out — smaller, zoomed in — bigger)"
 -- @config  sound  bool   "Sound"      default=true
 -- @config  vibro  bool   "Vibration"  default=true
+-- @requires screen wifi
 -- Переклади — lang/uk.lua (ключ — англійський текст, у коді _("...")).
 
 -- Кратери: гібрид GPS-трекера й Asteroids. Карта OpenStreetMap крутиться як у трекері, тап — вибух

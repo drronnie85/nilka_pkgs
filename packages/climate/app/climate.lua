@@ -7,6 +7,7 @@
 -- @config  port number   "Port"     default=1883 min=1 max=65535
 -- @config  user text     "User"     maxlen=64 help="MQTT login (in HA: the Mosquitto user)"
 -- @config  pass password "Password" maxlen=64
+-- @requires screen wifi
 -- Переклади — lang/uk.lua (ключ — англійський текст, у коді _("...")).
 
 -- Клімат: кондиціонери Home Assistant через MQTT.

@@ -5,6 +5,7 @@
 -- @icon    gps
 -- @config  baud select "GPS baud rate" default=9600 options=4800,9600,19200,38400,57600,115200 help="UART speed of the GPS module (BN-220: 9600)"
 -- @config  tiles text "Tile server" default=https://a.tile.openstreetmap.org/%s.png help="Tile URL; %s is z/x/y"
+-- @requires screen wifi
 --[[
     Керування:
         Стрілки - переміщення

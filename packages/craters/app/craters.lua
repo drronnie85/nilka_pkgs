@@ -1,7 +1,7 @@
 -- @name    Craters
 -- @desc    OSM map: tap to blow it up, the crater stays forever
 -- @author  nilka
--- @version 1.2
+-- @version 1.3
 -- @icon    icon.png
 -- @config  radius number "Blast size" default=28 min=8 max=90 step=2 unit=px help="Crater radius on screen at the moment of the blast (zoomed out — smaller, zoomed in — bigger)"
 -- @config  sound  bool   "Sound"      default=true
@@ -172,7 +172,6 @@ local function downloadNext()
             failed[key] = sys.millis() / 1000
         end
     end
-    if not http or not http.request then return end
     local t = sys.millis() / 1000
     local best, bestD
     for key in pairs(missing) do

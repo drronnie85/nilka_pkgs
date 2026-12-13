@@ -25,6 +25,7 @@ pkg autoremove        # бібліотеки, від яких більше ні�
 | `climate` | Кондиціонери Home Assistant через MQTT (міст у HA — `ha_automation.yaml` у пакеті) |
 | `craters` | Карта OSM: тап — вибух, кратер лишається назавжди |
 | `lc` | Lua Commander — двопанельний файловий менеджер для консолі, як mc (команда `lc`; F4 — `nano`) |
+| `nano` | Текстовий редактор для консолі (команда `nano`) |
 | `tracker` | Мапа OSM з координатами GPS-модуля (NMEA через UART) |
 
 ## Структура
@@ -39,8 +40,7 @@ index.lua                   індекс: return { packages = { {name, version, 
 ```
 
 Залежності — `depends = { "NAME>=1.0" }` в `install.lua`: `pkg install` ставить увесь ланцюжок залежностей,
-`pkg remove` не дає видалити те, від чого залежать інші (`-f` — примусово). Бібліотеки потребують прошивки nilka
-від 2026.12.13 (папка `lib/`).
+`pkg remove` не дає видалити те, від чого залежать інші (`-f` — примусово). Бібліотеки — папка `lib/` пакета (-> `/home/lib`).
 
 Формат `install.lua` і хуки (install/upgrade/remove) — `docs/lua-api.md` у nilka, розділ «pkg — пакети».
 

@@ -126,20 +126,7 @@ function draw_text_arc(text, angle, color, background, r)
     if a0 < 0 then a0, a1 = a0 + 360, a1 + 360 end -- LVGL: кути 0..360
     local thick = FONT_HEIGHT + FONT_MARGIN_Y * 2
     display.arc(CENTER_X, CENTER_Y, r + thick / 2, a0 - 1, a1 + 1, background, thick, BACK_OPA, true)
-    if display.text_arc ~= nil then
-        display.text_arc(text, CENTER_X, CENTER_Y, r, angle, color, TEXT_SIZE)
-        return
-    end
-    -- стара прошивка: літери рівно, кожна на своєму місці дуги
-    local dir = angle > 0 and -1 or 1
-    local acc = 0
-    for i = 1, #text do
-        local ch = text:sub(i, i)
-        local w, h = display.text_size(ch, TEXT_SIZE)
-        local a = math.rad(angle - dir * span / 2 + dir * math.deg((acc + w / 2) / r))
-        display.text(ch, CENTER_X + r * math.cos(a), CENTER_Y + r * math.sin(a) - h / 2, color, TEXT_SIZE, "center")
-        acc = acc + w
-    end
+    display.text_arc(text, CENTER_X, CENTER_Y, r, angle, color, TEXT_SIZE)
 end
 
 function Tracker:new(o)
@@ -350,7 +337,7 @@ end
 
 -- Завантаження тайлів з сервера: у фоні (http.request) по одному — карта тим часом малюється і рухається;
 -- з'єднання прошивка тримає відкритим, тож наступний тайл іде без нового TLS-рукостискання.
--- Стара прошивка без http.request — синхронно (кадр завмирає на час запиту).
+-- Keira (без http.request) — синхронно (кадр завмирає на час запиту).
 function Tracker:downloadNext()
     if self.job ~= nil then
         if not self.job:done() then

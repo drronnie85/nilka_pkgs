@@ -1,7 +1,7 @@
 -- @name    Lua Commander
 -- @desc    Two-panel file manager for the console (telnet / USB-COM), like mc
 -- @author  nilka
--- @version 1.3
+-- @version 1.4
 -- @icon    directory
 
 -- Запуск з консолі: `lc [DIR [DIR2]]` (вбудована /rom/bin — у PATH); ліва панель — поточна папка або DIR.
@@ -539,9 +539,6 @@ end
 -- Перегляд файлу: ↑↓ PgUp PgDn Home End, q / Esc / F3 — назад
 local function view(path)
     local f = io.open(path, "rb")
-    if not f and io.popen then -- віртуальні файли (/proc) на старих прошивках io.open не відкриває — через cat
-        f = io.popen("cat '" .. path:gsub("'", "'\\''") .. "'")
-    end
     if not f then
         say(_("Can't open %s", path), true)
         return
@@ -589,7 +586,7 @@ local function edit(path)
     local ed = os.getenv("EDITOR")
     if not ed or ed == "" then ed = "nano" end
     if not os.execute("which " .. shq(ed) .. " > /dev/null 2>&1") then
-        say(_("Editor %s is not installed", ed), true)
+        say(ed == "nano" and _("Editor nano is not installed: pkg install nano") or _("Editor %s is not installed", ed), true)
         return false
     end
     term.reset()

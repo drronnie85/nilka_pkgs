@@ -45,6 +45,7 @@ return {
     ["Edit"] = "Правка",
     ["edit file ($EDITOR or nano)"] = "редагувати файл ($EDITOR або nano)",
     ["Editor %s is not installed"] = "Редактор %s не встановлено",
+    ["Editor nano is not installed: pkg install nano"] = "Редактор nano не встановлено: pkg install nano",
     ["copy to the other panel (path can be changed)"] = "копіювати в іншу панель (шлях можна змінити)",
     ["move / rename"] = "перенести / перейменувати",
     ["new folder"] = "нова папка",

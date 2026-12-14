@@ -1,9 +1,10 @@
 -- @name    Asteroids
 -- @desc    Classic arcade: shoot the asteroids, don't crash
 -- @author  Andrii "and3rson" Dunai
--- @version 1.0
+-- @version 1.2
 -- @icon    game
 -- @requires screen
+-- @gui
 --[[
 
        mm                                                      mm mm                          mm

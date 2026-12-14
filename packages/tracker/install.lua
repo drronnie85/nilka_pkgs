@@ -1,4 +1,4 @@
--- Пакет nilka: Tracker. Типове встановлення: app/ -> /home/apps/tracker, ярлик на робочому столі.
+-- Пакет nilka: Tracker. Типове встановлення: app/ -> /usr/apps/tracker, ярлик на робочому столі.
 return {
     name = "tracker",
     version = "1.5",

@@ -4,7 +4,7 @@
 --]]
 
 TILE_WIDTH,     TILE_HEIGHT    = 256,              256
--- Кеш тайлів OSM — у папці даних застосунку (nilka: /home/appdata/home/apps/tracker/data/tiles);
+-- Кеш тайлів OSM — у папці даних застосунку (nilka: /home/nilka/appdata/usr/apps/tracker/data/tiles);
 -- у Keira (нема fs.data_dir) — /home/tracker/tiles від кореня SD
 TILES_DIR = (fs and fs.data_dir) and (fs.data_dir() .. "/tiles") or "/home/tracker/tiles"
 TILE_URL = (config and config.tiles ~= "" and config.tiles) or "https://a.tile.openstreetmap.org/%s.png"

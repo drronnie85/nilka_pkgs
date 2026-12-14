@@ -1,4 +1,4 @@
--- Пакет nilka: Lua Commander. bin/ -> /home/bin (у PATH): команда `lc`.
+-- Пакет nilka: Lua Commander. bin/ -> /usr/bin (у PATH): команда `lc`.
 return {
     name = "lc",
     version = "1.4",

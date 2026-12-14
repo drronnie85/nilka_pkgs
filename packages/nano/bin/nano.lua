@@ -3,7 +3,7 @@
 -- @author  nilka
 -- @version 1.0
 
--- Пакет nano (bin/ -> /home/bin). Потрібен termui з /rom/lua. Файл до 512 КБ.
+-- Пакет nano (bin/ -> /usr/bin). Потрібен termui з /rom/lua. Файл до 512 КБ.
 -- ^S зберегти, ^X вийти, ^K вирізати рядок (кілька поспіль — разом), ^U вставити, ^F/^W пошук, ^G рядок,
 -- ^A/^E — початок/кінець рядка, ^D/Del — видалити символ.
 local tu = require("termui")

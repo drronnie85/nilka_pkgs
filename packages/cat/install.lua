@@ -1,4 +1,4 @@
--- Пакет nilka: Drummer Cat. Типове встановлення: app/ -> /home/apps/cat, ярлик на робочому столі.
+-- Пакет nilka: Drummer Cat. Типове встановлення: app/ -> /usr/apps/cat, ярлик на робочому столі.
 return {
     name = "cat",
     version = "1.1",

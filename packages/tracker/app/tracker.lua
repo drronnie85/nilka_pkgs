@@ -12,7 +12,7 @@
         C, D    - маштабування
         B       - вихід
         Start   - перейти на координати з GPS (при наявності)
-    Стан (координати, масштаб) — state, тайли — fs.data_dir()/tiles (/home/appdata/home/apps/tracker/...)
+    Стан (координати, масштаб) — state, тайли — fs.data_dir()/tiles (/home/nilka/appdata/usr/apps/tracker/...)
 --]]
 
 lilka.show_fps = true

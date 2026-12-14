@@ -1,4 +1,4 @@
--- Пакет nilka: Climate. Типове встановлення: app/ -> /home/apps/climate, ярлик на робочому столі.
+-- Пакет nilka: Climate. Типове встановлення: app/ -> /usr/apps/climate, ярлик на робочому столі.
 return {
     name = "climate",
     version = "1.3",

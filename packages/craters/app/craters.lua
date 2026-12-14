@@ -21,7 +21,7 @@ nilka.fullscreen = true
 nilka.capture_back = true -- C/D — масштаб (а не «додому»/«налаштування»), вихід — сам
 
 local TILE = 256
-local TILES_DIR = fs.data_dir() .. "/tiles" -- кеш тайлів OSM: /home/appdata/<шлях>/craters/data/tiles
+local TILES_DIR = fs.data_dir() .. "/tiles" -- кеш тайлів OSM: ~/appdata/<шлях>/craters/data/tiles
 local TILE_URL = "https://a.tile.openstreetmap.org/%s.png"
 local RETRY_AFTER = 10 -- с
 local ZOOM_MIN, ZOOM_MAX = 3, 19
@@ -194,7 +194,7 @@ end
 
 local boomSound
 if audio and audio.available and cfg.sound ~= false then
-    for _i, p in ipairs({ "/home/apps/asteroids/resources/boom.wav", "/flash/apps/asteroids/resources/boom.wav" }) do
+    for _i, p in ipairs({ "/usr/apps/asteroids/resources/boom.wav" }) do
         if fs.exists(p) then
             boomSound = audio.load(p)
             if boomSound then break end

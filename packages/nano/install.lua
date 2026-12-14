@@ -1,4 +1,4 @@
--- Пакет nilka: текстовий редактор для консолі. bin/ -> /home/bin (у PATH): команда nano.
+-- Пакет nilka: текстовий редактор для консолі. bin/ -> /usr/bin (у PATH): команда nano.
 return {
     name = "nano",
     version = "1.0",

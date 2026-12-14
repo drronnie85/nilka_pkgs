@@ -1,4 +1,4 @@
--- Пакет nilka: Asteroids. Типове встановлення: app/ -> /home/apps/asteroids, ярлик на робочому столі.
+-- Пакет nilka: Asteroids. Типове встановлення: app/ -> /usr/apps/asteroids, ярлик на робочому столі.
 return {
     name = "asteroids",
     version = "1.1",

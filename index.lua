@@ -67,6 +67,17 @@ return {
             sha256 = "2b08abd855edbd674ddeb221f14fdf21fe4d1a0ea3eed8df835978bc488ed5a5",
         },
         {
+            name = "starfield",
+            version = "1.0",
+            title = { en = "Starfield", uk = "Зоряне небо" },
+            desc = { en = "Live wallpaper: a swirling flight through the stars", uk = "Живі шпалери: політ крізь зорі" },
+            author = "nilka",
+            requires = { "screen" },
+            file = "pkgs/starfield-1.0.zip",
+            size = 1926,
+            sha256 = "8431ca07c11ebb87a32de654d9d6126405cff5148a70bb9181a7caac81072f1a",
+        },
+        {
             name = "tracker",
             version = "1.5",
             title = { en = "Tracker", uk = "Трекер" },

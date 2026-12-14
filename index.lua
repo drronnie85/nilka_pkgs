@@ -48,13 +48,13 @@ return {
         },
         {
             name = "lc",
-            version = "1.4",
+            version = "1.5",
             title = { en = "Lua Commander", uk = "Lua Commander" },
             desc = { en = "Two-panel file manager for the console (telnet / USB-COM), like mc", uk = "Двопанельний файловий менеджер для консолі (telnet / USB-COM), як mc" },
             author = "nilka",
-            file = "pkgs/lc-1.4.zip",
-            size = 9519,
-            sha256 = "d823dda314eebaefc4a7d137f428470dae30ab46194eeeda8cb82243a8062fbe",
+            file = "pkgs/lc-1.5.zip",
+            size = 9688,
+            sha256 = "0fb567e3a4cac687df46839e0f4176a986a53c09df691bdf31510399eefb362b",
         },
         {
             name = "nano",

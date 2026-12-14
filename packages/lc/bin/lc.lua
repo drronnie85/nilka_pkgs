@@ -1,7 +1,7 @@
 -- @name    Lua Commander
 -- @desc    Two-panel file manager for the console (telnet / USB-COM), like mc
 -- @author  nilka
--- @version 1.4
+-- @version 1.5
 -- @icon    directory
 
 -- Запуск з консолі: `lc [DIR [DIR2]]` (вбудована /rom/bin — у PATH); ліва панель — поточна папка або DIR.
@@ -37,6 +37,15 @@ local function sgr(c, bg)
 end
 local STYLES = { bold = 1, dim = 2, italic = 3, underline = 4, blink = 5, reverse = 7, reset = 0 }
 
+-- Розмір вікна і розкладка; telnet повідомляє про зміну (term.getkey -> "resize") — перераховується
+local COLS, ROWS, LIST_ROWS, PW
+local function layout()
+    COLS, ROWS = raw.size()
+    if COLS < 40 or ROWS < 10 then COLS, ROWS = math.max(COLS, 40), math.max(ROWS, 10) end
+    LIST_ROWS = ROWS - 5 -- рамка зверху, підсумок, рамка знизу, статус, клавіші
+    PW = math.floor(COLS / 2)
+end
+
 local term = setmetatable({
     write = function(...)
         for _i, s in ipairs({ ... }) do out(tostring(s)) end
@@ -52,7 +61,12 @@ local term = setmetatable({
     cursor = function(show) out(show and "\27[?25h" or "\27[?25l") end,
     getkey = function(t)
         flush()
-        return raw.getkey(t)
+        local k = raw.getkey(t)
+        if k == "resize" then -- новий розмір: екран заново (той, хто чекав клавішу, перемалює своє)
+            layout()
+            out("\27[0m\27[2J")
+        end
+        return k
     end,
     alt_screen = function(on)
         flush()
@@ -64,8 +78,7 @@ local function print(s)
     out((s or "") .. "\n")
 end
 
-local COLS, ROWS = term.size()
-if COLS < 40 or ROWS < 10 then COLS, ROWS = 80, 24 end
+layout()
 
 -- ------------------------------------------------------------ рядки (UTF-8)
 
@@ -214,8 +227,6 @@ end
 
 -- ------------------------------------------------------------ малювання
 
-local LIST_ROWS = ROWS - 5 -- рамка зверху, підсумок, рамка знизу, статус, клавіші
-local PW = math.floor(COLS / 2)
 
 local function drawPanel(i)
     local p = panels[i]
@@ -553,6 +564,7 @@ local function view(path)
     if lines[#lines] == "" then lines[#lines] = nil end
     local top, page = 1, ROWS - 1
     while true do
+        page = ROWS - 1
         term.move(1, 1)
         term.color("black", "cyan")
         local last = math.min(#lines, top + page - 1)

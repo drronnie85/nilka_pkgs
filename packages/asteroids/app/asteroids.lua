@@ -1,11 +1,12 @@
 -- @name    Asteroids
 -- @desc    Classic arcade: shoot the asteroids, don't crash
 -- @author  Andrii "and3rson" Dunai
--- @version 1.2
+-- @version 1.3
 -- @icon    game
 -- @requires screen
--- @gui
 --[[
+
+nilka.need_gui() -- графічний: з оболонки — помилка
 
        mm                                                      mm mm                          mm
       ####                                                                                    ##

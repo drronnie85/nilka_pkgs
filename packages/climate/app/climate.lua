@@ -1,14 +1,13 @@
 -- @name    Climate
 -- @desc    Home Assistant air conditioners over MQTT
 -- @author  nilka
--- @version 1.4
+-- @version 1.5
 -- @icon    icon.png
 -- @config  host text     "Broker"   maxlen=64 help="MQTT broker address, e.g. homeassistant.local or 192.168.1.10"
 -- @config  port number   "Port"     default=1883 min=1 max=65535
 -- @config  user text     "User"     maxlen=64 help="MQTT login (in HA: the Mosquitto user)"
 -- @config  pass password "Password" maxlen=64
 -- @requires screen wifi
--- @gui
 -- Переклади — lang/uk.lua (ключ — англійський текст, у коді _("...")).
 
 -- Клімат: кондиціонери Home Assistant через MQTT.
@@ -19,6 +18,8 @@
 --       тап по кнопці живлення — увімк./вимк.; свайп вліво/вправо — інша кімната; довгий тап — меню.
 -- Лілка: ↑↓ — вибрати елемент, ←→ — змінити, A — увімк./вимк., Start — меню.
 -- Налаштування брокера — @config вище (Files -> деталі скрипта -> Налаштування, або з меню застосунку).
+
+nilka.need_gui() -- графічний: з оболонки — помилка
 
 nilka.fps = 15
 nilka.fullscreen = true -- дуга по краю кола; статусбар заважав би

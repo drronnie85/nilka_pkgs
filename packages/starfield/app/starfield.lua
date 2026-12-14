@@ -1,12 +1,13 @@
 -- @name    Starfield
 -- @desc    Live wallpaper: a swirling flight through the stars
 -- @author  nilka
--- @version 1.1
+-- @version 1.2
 -- @icon    image
 -- @requires screen
--- @gui
 -- Живі шпалери: Settings -> Екран -> Шпалери -> Lua -> /usr/apps/starfield/starfield.lua.
 -- Можна й запустити як застосунок (Back — вийти).
+
+nilka.need_gui() -- графічний: з оболонки — помилка
 
 nilka.fps = 60
 

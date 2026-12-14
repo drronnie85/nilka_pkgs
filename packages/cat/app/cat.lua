@@ -1,13 +1,14 @@
 -- @name    Drummer Cat
 -- @desc    The cat taps along with your presses
 -- @author  nilka
--- @version 1.2
+-- @version 1.3
 -- @icon    audio
 -- @requires screen
--- @gui
 -- Кіт-барабанщик: б'є лапами під твої натискання.
 --   Лілка: ← — ліва лапа, → — права, A — обидві (поки тримаєш). B — вийти.
 --   Knob:  енкодер вліво/вправо — ліва/права лапа, тап — обидві. Свайп згори — вийти.
+nilka.need_gui() -- графічний: з оболонки — помилка
+
 nilka.fullscreen = true
 
 local W, H = display.width, display.height

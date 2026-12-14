@@ -4,14 +4,14 @@ return {
     packages = {
         {
             name = "asteroids",
-            version = "1.3",
+            version = "1.4",
             title = { en = "Asteroids", uk = "Астероїди" },
             desc = { en = "Classic arcade: shoot the asteroids, don't crash", uk = "Класична аркада: збивай астероїди й не врізайся" },
             author = "Andrii \"and3rson\" Dunai (KeiraOS); nilka port",
             requires = { "screen" },
-            file = "pkgs/asteroids-1.3.zip",
-            size = 91419,
-            sha256 = "f65c94cc63fb490dfff9f3ea2beb5b109297e324c73415a1b8cd35d9b3f7b38b",
+            file = "pkgs/asteroids-1.4.zip",
+            size = 91420,
+            sha256 = "50be5aa8dc0aa7e33dcf73a8080aad2867eed70df0932ac1a088babf99fbb09e",
         },
         {
             name = "cat",
@@ -79,14 +79,14 @@ return {
         },
         {
             name = "tracker",
-            version = "1.7",
+            version = "1.8",
             title = { en = "Tracker", uk = "Трекер" },
             desc = { en = "OSM map with GPS module coordinates (NMEA over UART); tiles are cached", uk = "Мапа OSM з координатами GPS-модуля (NMEA через UART); тайли кешуються" },
             author = "Андрій Ситников (drronnie85)",
             requires = { "screen", "wifi" },
-            file = "pkgs/tracker-1.7.zip",
+            file = "pkgs/tracker-1.8.zip",
             size = 8416,
-            sha256 = "541a2401128cb2667b2c29eefe166f13712b361b5240c80e131177a5012d9b30",
+            sha256 = "c3e5242d46418aba34ff8f913439f752d6563e5576b725e2c70bd26adb778b4d",
         },
     },
 }

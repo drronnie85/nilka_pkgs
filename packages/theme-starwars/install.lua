@@ -1,7 +1,7 @@
 -- Пакет nilka: тема Star Wars. themes/ -> /usr/share/themes (Settings -> Екран -> Тема)
 return {
     name = "theme-starwars",
-    version = "1.0",
+    version = "1.1",
     kind = "theme",
     requires = { "screen" },
     title = { en = "Star Wars theme", uk = "Тема Star Wars" },

@@ -2,6 +2,7 @@
 return {
   name = "Star Wars",
   base = "dark",
+  highlight = true, -- вибраний пункт меню — на жовтій підкладці
   colors = {
     primary = 0xFFD91A, secondary = 0xE5372B,
     text = 0xF4F1E4, text_dim = 0xA39F8C,

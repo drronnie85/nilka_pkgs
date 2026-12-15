@@ -16,7 +16,6 @@ local FOCAL = 120
 local cx = display.width / 2
 local cy = display.height / 2
 local stars = {}
-local time = 0
 
 local function spawn(star, far)
     star.x = math.random() * 2 - 1
@@ -39,7 +38,6 @@ function lilka.init()
 end
 
 function lilka.update(delta)
-    time = time + delta
     -- Slowly swirl the whole field around the center
     local angle = delta * 0.15
     local s = math.sin(angle)
@@ -61,9 +59,7 @@ function lilka.update(delta)
 end
 
 function lilka.draw()
-    -- Background slowly shifts between deep blue and purple
-    local shift = (math.sin(time * 0.2) + 1) / 2
-    display.fill_screen(display.color565(math.floor(20 * shift), 0, 30))
+    display.fill_screen(display.color565(0, 0, 16))
 
     for _, star in ipairs(stars) do
         local x, y = project(star)

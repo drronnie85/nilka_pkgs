@@ -36,7 +36,7 @@ function lilka.init()
     
     tracker = Tracker:new({
         gps = GPS:new(),
-        zoom = state.zoom,
+        zoom = math.clamp(state.zoom or 13, 10, 19), -- старий стан міг лишитись із 20
         latitude = state.latitude,
         longitude = state.longitude,
         inited = state.latitude ~= nil and state.longitude ~= nil

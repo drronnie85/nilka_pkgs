@@ -1,7 +1,7 @@
 -- Пакет nilka: текстовий редактор для консолі. bin/ -> /usr/bin (у PATH): команда nano.
 return {
     name = "nano",
-    version = "1.0",
+    version = "1.1",
     title = { en = "nano", uk = "nano" },
     desc = { en = "Text editor for the console (telnet / USB-COM): nano FILE",
              uk = "Текстовий редактор для консолі (telnet / USB-COM): nano FILE" },

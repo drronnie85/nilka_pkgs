@@ -81,6 +81,9 @@ def build(pdir):
     author = lua_str(src, "author")
     if author:
         entry["author"] = author
+    kind = lua_str(src, "kind")  # app (типово) | theme | lib — для фільтрів у «Пакетах»
+    if kind:
+        entry["kind"] = kind
     deps = lua_list(src, "depends")
     if deps:
         entry["depends"] = deps
@@ -99,7 +102,7 @@ def main():
     for f in os.listdir(OUT):  # старі версії
         if f.endswith(".zip") and f not in keep:
             os.remove(os.path.join(OUT, f))
-    order = ["name", "version", "title", "desc", "author", "depends", "requires", "file", "size", "sha256"]
+    order = ["name", "version", "kind", "title", "desc", "author", "depends", "requires", "file", "size", "sha256"]
     lines = ["-- Індекс репозиторію пакетів nilka (згенеровано tools/build.py — не редагувати вручну)",
              "return {", '    name = "nilka_pkgs",', "    packages = {"]
     for e in entries:

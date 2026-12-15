@@ -180,10 +180,10 @@ local function newPanel(path)
 end
 
 -- Ліва панель — поточна папка оболонки (або папка з аргументу: lc DIR [DIR2]), права — /home чи корінь
-local home = fs.isdir("/home") and "/home" or "/"
+local home = fs.is_dir("/home") and "/home" or "/"
 local function startDir(a, def)
     local p = a and fs.path(a) or def
-    return fs.isdir(p) and p or def
+    return fs.is_dir(p) and p or def
 end
 local here = fs.cwd()
 local panels = { newPanel(startDir(arg[1], here)), newPanel(startDir(arg[2], here ~= home and home or "/")) }
@@ -408,11 +408,11 @@ local function copyFile(src, dst)
 end
 
 local function copyTree(src, dst)
-    if fs.isdir(src) then
+    if fs.is_dir(src) then
         if dst == src or dst:sub(1, #src + 1) == src .. "/" then
             return false, _("can't copy a folder into itself")
         end
-        if not fs.isdir(dst) and not fs.mkdir(dst) then return false, _("can't create %s", dst) end
+        if not fs.is_dir(dst) and not fs.mkdir(dst) then return false, _("can't create %s", dst) end
         for _i, e in ipairs(fs.list(src) or {}) do
             local ok, err = copyTree(join(src, e.name), join(dst, e.name))
             if not ok then return false, err end
@@ -424,7 +424,7 @@ local function copyTree(src, dst)
 end
 
 local function removeTree(p)
-    if fs.isdir(p) then
+    if fs.is_dir(p) then
         for _i, e in ipairs(fs.list(p) or {}) do
             local ok, err = removeTree(join(p, e.name))
             if not ok then return false, err end
@@ -436,7 +436,7 @@ end
 
 -- Куди класти: існуюча папка — всередину, інакше (один елемент) — під цим ім'ям
 local function target(dest, it, count)
-    if fs.isdir(dest) then return join(dest, it.name) end
+    if fs.is_dir(dest) then return join(dest, it.name) end
     if count == 1 then return dest end
     return nil
 end
@@ -479,7 +479,7 @@ local function transfer(move)
                     goto continue
                 end
             end
-            if fs.exists(dst) and fs.isdir(dst) ~= fs.isdir(src) then removeTree(dst) end
+            if fs.exists(dst) and fs.is_dir(dst) ~= fs.is_dir(src) then removeTree(dst) end
             local ok, err
             if move then
                 ok = fs.rename(src, dst)

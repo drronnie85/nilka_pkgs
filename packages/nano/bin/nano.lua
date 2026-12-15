@@ -23,7 +23,7 @@ local lines, trailingNl = {""}, true
 -- лише читання: віртуальні (/proc, /dev) і вбудовані (/rom) — показати можна, зберегти ні
 local readonly = path:match("^/proc/") or path:match("^/dev/") or path:match("^/rom/")
 if fs.exists(path) then
-    if fs.isdir(path) then
+    if fs.is_dir(path) then
         io.stderr:write(prog, ": ", name, ": is a directory\n")
         os.exit(1)
     end

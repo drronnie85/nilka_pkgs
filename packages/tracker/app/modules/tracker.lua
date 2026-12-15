@@ -35,7 +35,7 @@ Tracker = {
     zoom = nil,
     zoomChangedAt = nil,
     zoomMin = 10,
-    zoomMax = 20,
+    zoomMax = 19, -- тайли OSM є до 19
 
     latDegPerPx = nil,
     lonDegPerPx = nil,

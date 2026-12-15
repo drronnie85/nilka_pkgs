@@ -7,6 +7,7 @@ return {
     primary = 0xFFD91A, secondary = 0xE5372B,
     text = 0xF4F1E4, text_dim = 0xA39F8C,
     surface = 0x16171C, surface2 = 0x2B2D36,
+    move = 0xE5372B, move_text = 0xFFFFFF, -- пункт меню під час перенесення
   },
   wallpaper = {script = "stars.lua"},
   -- Власні сигнали: «балакучий дроїд», «бластер», «увімкнули / вимкнули меч»

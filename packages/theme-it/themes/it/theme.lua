@@ -7,6 +7,7 @@ return {
     primary = 0xC8141E, secondary = 0xF2B21D,
     text = 0xF1EAE2, text_dim = 0xA3978F,
     surface = 0x1A1314, surface2 = 0x33262A,
+    move = 0xF2B21D, move_text = 0x1A0A0B, -- пункт меню під час перенесення
   },
   highlight = true, -- вибраний пункт меню — на червоній підкладці
   wallpaper = {script = "drain.lua"},

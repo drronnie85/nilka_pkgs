@@ -1,7 +1,7 @@
 -- Пакет nilka: тема «Воно». themes/ -> /usr/share/themes (Settings -> Екран -> Тема)
 return {
     name = "theme-it",
-    version = "1.0",
+    version = "1.1",
     kind = "theme",
     requires = { "screen" },
     title = { en = "It theme", uk = "Тема «Воно»" },

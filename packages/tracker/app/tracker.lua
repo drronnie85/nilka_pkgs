@@ -1,9 +1,8 @@
 -- @name    Tracker
--- @desc    OSM map with GPS module coordinates (NMEA over UART); tiles are cached
+-- @desc    OSM map with GPS coordinates (connection: GPS app); tiles are cached
 -- @author  Андрій Ситников (drronnie85)
--- @version 1.8
+-- @version 2.0
 -- @icon    gps
--- @config  baud select "GPS baud rate" default=9600 options=4800,9600,19200,38400,57600,115200 help="UART speed of the GPS module (BN-220: 9600)"
 -- @config  tiles text "Tile server" default=https://a.tile.openstreetmap.org/%s.png help="Tile URL; %s is z/x/y"
 -- @requires screen wifi
 nilka.need_gui() -- графічний: з оболонки — помилка
@@ -22,7 +21,7 @@ lilka.show_ram = true
 nilka.fullscreen = true -- без статусбару (до першого display.*: розміри екрана читає modules/tracker)
 
 -- Імена модулів — як файли (LittleFS розрізняє регістр)
-GPS = require("libs.gps")
+local GPS = require("gps") -- пакет gps: приймач читає його сервіс, тут — лише готовий стан
 Tracker = require("modules.tracker")
 
 tracker = nil
@@ -35,7 +34,7 @@ function lilka.init()
     }
     
     tracker = Tracker:new({
-        gps = GPS:new(),
+        gps = GPS,
         zoom = math.clamp(state.zoom or 13, 10, 19), -- старий стан міг лишитись із 20
         latitude = state.latitude,
         longitude = state.longitude,

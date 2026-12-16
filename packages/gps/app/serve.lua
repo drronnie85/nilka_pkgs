@@ -1,0 +1,148 @@
+-- Сервіс gps: єдиний, хто читає порт приймача. Стан для всіх — рядком service.set_status (розбір — /usr/lib/gps.lua).
+-- Налаштування — config (@config у gps.lua), зміни підхоплює сам.
+local Parser = require("parser")
+
+local BAUDS = {9600, 115200, 38400, 57600, 19200, 4800}
+local KEYS = {"source", "rx", "tx", "mod_port", "mod_rx", "mod_tx", "baud", "proto"}
+local FRESH_MS = 5000
+
+return function()
+  local p, port, src, baud, state, err
+  local opened_at, heard, tries, asked = 0, 0, 0, 0
+  local try = 1 -- номер у BAUDS
+  local good0, bytes = 0, 0 -- від відкриття: розібрано до нього, байтів після
+  local sign, seen, published_at = nil, nil, 0
+
+  local function close()
+    if port then
+      if src == "board" then pcall(serial["end"]) else pcall(ext.uart_end, port) end
+    end
+    port = nil
+  end
+
+  local function failed(s, e)
+    close()
+    state, err = s, e
+  end
+
+  local function open()
+    close()
+    local now = sys.millis()
+    opened_at, heard, tries, asked, bytes, good0 = now, now, 0, now, 0, p.good
+    p.buf, err = "", nil
+    src = config.source
+    if src == "auto" then src = serial.supported and "board" or "module" end
+    baud = math.tointeger(tonumber(config.baud)) or BAUDS[try]
+    local function pin(k) return math.tointeger(config[k]) end
+    if src == "board" then
+      if not serial.supported and pin("rx") < 0 then return failed("no_uart") end
+      local ok, e = pcall(serial.begin, baud, nil, pin("rx"), pin("tx"))
+      if not ok then return failed("error", e) end
+      port = 0
+    else
+      if ext.status().source ~= "module" then return failed("wrong_source") end
+      if not ext.ready() then return failed("no_link") end
+      if not ext.uart_begin(pin("mod_port"), pin("mod_rx"), pin("mod_tx"), baud) then return failed("error", ext.error()) end
+      port = pin("mod_port")
+    end
+    state = "no_data"
+  end
+
+  local function read()
+    if src == "board" then
+      local n = serial.available()
+      return n > 0 and serial.read(math.min(n, 512)) or ""
+    end
+    if not ext.ready() then error("no link", 0) end
+    local n = ext.uart_available(port)
+    return n > 0 and ext.uart_read(port, math.min(n, 512)) or ""
+  end
+
+  local function pump()
+    local now = sys.millis()
+    if not port then
+      if now - opened_at >= 1000 then open() end
+      if not port then return end
+    end
+    for _i = 1, 8 do
+      local ok, data = pcall(read)
+      if not ok then -- зник модуль / порт закрив інший скрипт: за секунду — знову
+        if src == "module" and not ext.ready() then return failed("no_link") end
+        return failed("error", tostring(data))
+      end
+      if data == "" then break end
+      heard, bytes = now, bytes + #data
+      p:feed(data)
+    end
+    local talks = p.good > good0
+    if now - heard > FRESH_MS then
+      state = "no_data"
+      if src == "module" then return open() end -- налаштування порту на модулі міг змінити інший скрипт
+      if bytes > 0 then opened_at, bytes, good0 = now, 0, p.good end
+    elseif talks then
+      state = p.at and now - p.at <= FRESH_MS and "fix" or "no_fix"
+    elseif bytes > 0 and now - opened_at > 2500 then
+      state = "garbage"
+      if config.baud == "auto" then -- байти є, а повідомлень немає: інша швидкість
+        try = try % #BAUDS + 1
+        open()
+        state = "garbage"
+        return
+      end
+    end
+    -- Протокол: попросити приймач (u-blox), якщо шле не той. Тричі — далі, мабуть, не u-blox або не підключено TX
+    local can = src == "board" or config.mod_tx >= 0
+    if talks and can and config.proto ~= "auto" and p.proto ~= config.proto and tries < 3 and now - asked > 3000 then
+      tries, asked = tries + 1, now
+      for _i, m in ipairs(Parser.setup(config.proto)) do
+        if src == "board" then serial.write(m) else ext.uart_write(port, m) end
+      end
+    end
+  end
+
+  local function status()
+    local t = {state}
+    local function put(k, v, fmt)
+      if v then t[#t + 1] = k .. "=" .. (fmt and string.format(fmt, v) or tostring(v)) end
+    end
+    put("lat_e7", p.lat_e7) put("lon_e7", p.lon_e7) put("at", p.at)
+    put("sats", p.sats) put("view", p.view) put("snr", p.snr)
+    put("acc", p.acc, "%.1f") put("hdop", p.hdop, "%.2f")
+    put("alt", p.alt, "%.1f") put("speed", p.speed, "%.1f") put("course", p.course, "%.1f")
+    local u = p.utc
+    if state == "fix" and u.year and u.hour then
+      put("utc", string.format("%04d-%02d-%02dT%02d:%02d:%02d", u.year, u.month, u.day, u.hour, u.min, u.sec))
+    end
+    put("proto", p.proto) put("baud", baud) put("source", src)
+    put("good", p.good) put("bad", p.bad)
+    put("error", err) -- останнім: текст із пробілами
+    return table.concat(t, " ")
+  end
+
+  local function configure()
+    ui._reload_config()
+    local v = {}
+    for i, k in ipairs(KEYS) do v[i] = tostring(config[k]) end
+    v = table.concat(v, " ")
+    if v == sign then return end
+    sign, try, p = v, 1, Parser.new()
+    open()
+  end
+
+  local ticks = 0
+  while not service.stopping() do
+    if ticks % 20 == 0 then -- раз на 2 с
+      configure()
+      collectgarbage() -- сервіс живе тижнями, а дрібне сміття Lua лежить у внутрішній RAM
+    end
+    ticks = ticks + 1
+    pump()
+    local now = sys.millis()
+    if now - published_at >= 200 and (p.at ~= seen or now - published_at >= 1000) then
+      seen, published_at = p.at, now
+      service.set_status(status())
+    end
+    sys.sleep(100)
+  end
+  close()
+end

@@ -19,6 +19,7 @@ WHITE = display.color565(255, 255, 255)
 RED = display.color565(255, 0, 0)
 GREEN = display.color565(0, 255, 0)
 YELLOW = display.color565(255, 255, 0)
+GRAY = display.color565(160, 160, 160)
 
 ROUND = display.round           -- круглий екран (Knob): написи по дузі
 TEXT_SIZE = 20
@@ -138,9 +139,9 @@ end
 
 function Tracker:update(delta)
     if self.gps ~= nil then
-        self.gps:update(delta)
-        if self.gps.latitude ~= nil and self.gps.longitude ~= nil then
-            self.positionGPS = latLonToTile(self.gps.latitude, self.gps.longitude, self.zoom)
+        local fix = self.gps.read()
+        if fix.lat ~= nil then -- остання відома точка лишається на карті й без сигналу
+            self.positionGPS = latLonToTile(fix.lat, fix.lon, self.zoom)
         end
     end
 
@@ -151,8 +152,9 @@ function Tracker:update(delta)
         local keyboard = controller.get_state()
 
         -- якщо є координати GPS та натиснуто Start, то переходимо на них
-        if keyboard.start.just_pressed and self.gps ~= nil and self.gps.latitude ~= nil and self.gps.longitude ~= nil then
-            self.latitude, self.longitude = self.gps.latitude, self.gps.longitude
+        if keyboard.start.just_pressed and self.gps ~= nil and self.gps.read().lat ~= nil then
+            local fix = self.gps.read()
+            self.latitude, self.longitude = fix.lat, fix.lon
             self.positionBase = nil
         else
             -- корегуємо zoom (d+, c-)
@@ -423,13 +425,14 @@ function Tracker:draw()
     else
         draw_text(coords, SCREEN_WIDTH / 2, FONT_HEIGHT / 2, WHITE)
     end
-    if self.gps.latitude ~= nil and self.gps.longitude ~= nil then
-        local gpsText = string.format("%.5f  %.5f  %d", self.gps.latitude, self.gps.longitude, self.gps.sats)
-        if ROUND then
-            draw_text_arc(gpsText, 90, YELLOW)
-        else
-            draw_text(gpsText, SCREEN_WIDTH / 2, SCREEN_HEIGHT - FONT_HEIGHT / 2, YELLOW)
-        end
+    -- знизу — GPS: координати й супутники (жовтим), а без свіжих даних — чому їх немає (сірим)
+    local lat, lon = self.gps.position()
+    local gpsText = lat and string.format("%.5f  %.5f  %d", lat, lon, self.gps.read().sats or 0) or "GPS: " .. self.gps.text()
+    local gpsColor = lat and YELLOW or GRAY
+    if ROUND then
+        draw_text_arc(gpsText, 90, gpsColor)
+    else
+        draw_text(gpsText, SCREEN_WIDTH / 2, SCREEN_HEIGHT - FONT_HEIGHT / 2, gpsColor)
     end
 
     -- скільки тайлів ще завантажується

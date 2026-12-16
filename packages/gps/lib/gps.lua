@@ -14,8 +14,7 @@
 -- (лише коли є сигнал: до того годинник приймача бреше), proto ("nmea" | "ubx"), baud, source ("board" | "module"),
 -- good / bad (повідомлень прийнято / зіпсовано), error. Точка лишається й після втрати сигналу — дивіться age чи state.
 -- state: "fix", "no_fix" (супутників мало), "no_data" (порт мовчить), "garbage" (дані є, та не розібрати: швидкість?),
--- "no_link" (модуль не на зв'язку), "no_uart" (у плати немає UART), "wrong_source" (ext працює з пінами плати, не з
--- модулем), "error", "off" (сервіс не працює).
+-- "no_link" (модуль не на зв'язку), "no_pin" (пін RX не вибрано), "error", "off" (сервіс не працює).
 local M = {}
 
 M.SERVICE = "gps"
@@ -67,9 +66,9 @@ end
 
 local TEXT = {
   en = {fix = "Fix", no_fix = "No signal", no_data = "No data", garbage = "Unreadable data", no_link = "Module offline",
-    no_uart = "No UART pins", wrong_source = "Module is not selected", error = "Error", off = "Service is off"},
+    no_pin = "RX pin is not set", error = "Error", off = "Service is off"},
   uk = {fix = "Є сигнал", no_fix = "Немає сигналу", no_data = "Немає даних", garbage = "Дані нечитні",
-    no_link = "Модуль не на зв'язку", no_uart = "Немає пінів UART", wrong_source = "Модуль не вибрано", error = "Помилка",
+    no_link = "Модуль не на зв'язку", no_pin = "Виберіть пін RX", error = "Помилка",
     off = "Сервіс вимкнено"},
 }
 

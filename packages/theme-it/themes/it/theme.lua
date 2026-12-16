@@ -11,7 +11,7 @@ return {
   },
   highlight = true, -- вибраний пункт меню — на червоній підкладці
   wallpaper = {script = "drain.lua"},
-  screensaver = {file = "drain.lua", minutes = 5},
+  screensaver = {file = "drain.lua", minutes = 2},
   -- Власні сигнали: розладнана музична скринька, «надули / здули кульку», «луснула»
   sounds = {
     notify = {rtttl = "box:d=16,o=6,b=170:e,b,g,8a#,e7", wave = "triangle"},

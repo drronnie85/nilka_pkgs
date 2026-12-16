@@ -10,7 +10,7 @@ return {
     move = 0xE5372B, move_text = 0xFFFFFF, -- пункт меню під час перенесення
   },
   wallpaper = {script = "stars.lua"},
-  screensaver = {file = "stars.lua", minutes = 5},
+  screensaver = {file = "stars.lua", minutes = 2},
   -- Власні сигнали: «балакучий дроїд», «бластер», «увімкнули / вимкнули меч»
   sounds = {
     notify = {rtttl = "droid:d=32,o=7,b=200:c,g,e,a#,16p,f,d#", wave = "sine"},

@@ -6,7 +6,7 @@ local gps = dofile("/usr/lib/gps.lua") -- require("gps") знайшов би ц�
 nilka.fps = 2
 
 local GREEN, YELLOW, BLUE, GREY, RED = 0x40D060, 0xFFC800, 0x3C8CFF, 0x606A74, 0xFF5050
-local COLORS = {no_fix = BLUE, no_data = GREY, no_link = GREY, no_uart = GREY}
+local COLORS = {no_fix = BLUE, no_data = GREY, no_link = GREY, no_pin = GREY}
 local ROUGH = 10 -- м: точність гірша — жовтий
 local phase = 0
 

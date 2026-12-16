@@ -1,28 +1,15 @@
 -- Українська для GPS
 return {
     ["GPS receiver: state and connection settings for all apps"] = "GPS-приймач: стан і підключення для всіх застосунків",
-    ["Source"] = "Джерело",
-    ["Where the receiver is wired: board pins or the extension module. Auto: the board if it has UART pins"] =
-        "Куди під'єднано приймач: до пінів плати чи до модуля розширення. Авто — плата, якщо в неї є піни UART",
     ["Baud rate"] = "Швидкість",
     ["Auto: tries the usual rates until the data makes sense"] = "Авто — перебирає звичні швидкості, поки дані не стануть читними",
     ["Protocol"] = "Протокол",
     ["NMEA: text, every receiver. UBX: binary u-blox, reports the real accuracy. Auto: whatever comes. To switch a u-blox receiver its RX must be wired to our TX"] =
         "NMEA — текстовий, є в усіх. UBX — бінарний u-blox, з ним відома справжня точність. Авто — що надходить. Щоб перемкнути приймач u-blox, його RX має бути з'єднаний з нашим TX",
-    ["Module RX"] = "RX модуля",
-    ["Module TX"] = "TX модуля",
-    ["Module port"] = "Порт модуля",
-    ["Board RX"] = "RX плати",
-    ["Board TX"] = "TX плати",
-    ["Module GPIO wired to the receiver TX"] = "GPIO модуля, з'єднаний з TX приймача",
-    ["Module GPIO wired to the receiver RX. Only needed to switch the protocol. -1: not connected"] =
-        "GPIO модуля, з'єднаний з RX приймача. Потрібен лише для зміни протоколу. -1 — не підключено",
-    ["UART number on the module (C3: 0 or 1)"] = "Номер UART на модулі (C3: 0 або 1)",
-    ["GPIO wired to the receiver TX. -1: the default pin of the board"] = "GPIO, з'єднаний з TX приймача. -1 — типовий пін плати",
-    ["GPIO wired to the receiver RX. -1: the default pin of the board"] = "GPIO, з'єднаний з RX приймача. -1 — типовий пін плати",
+    ["Our pin wired to the receiver TX"] = "Наш пін, з'єднаний з TX приймача",
+    ["Our pin wired to the receiver RX. Only needed to switch the protocol"] =
+        "Наш пін, з'єднаний з RX приймача. Потрібен лише для зміни протоколу",
     ["auto"] = "авто",
-    ["board"] = "плата",
-    ["module"] = "модуль",
     ["nmea"] = "NMEA",
     ["ubx"] = "UBX",
     ["Lat"] = "Широта",

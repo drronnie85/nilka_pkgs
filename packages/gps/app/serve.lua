@@ -3,7 +3,7 @@
 local Parser = require("parser")
 
 local BAUDS = {9600, 115200, 38400, 57600, 19200, 4800}
-local KEYS = {"source", "rx", "tx", "mod_port", "mod_rx", "mod_tx", "baud", "proto"}
+local KEYS = {"rx", "tx", "baud", "proto"}
 local FRESH_MS = 5000
 
 return function()
@@ -14,9 +14,7 @@ return function()
   local sign, seen, published_at = nil, nil, 0
 
   local function close()
-    if port then
-      if src == "board" then pcall(serial["end"]) else pcall(ext.uart_end, port) end
-    end
+    if port then ext.uart_end(port) end
     port = nil
   end
 
@@ -30,30 +28,20 @@ return function()
     local now = sys.millis()
     opened_at, heard, tries, asked, bytes, good0 = now, now, 0, now, 0, p.good
     p.buf, err = "", nil
-    src = config.source
-    if src == "auto" then src = serial.supported and "board" or "module" end
     baud = math.tointeger(tonumber(config.baud)) or BAUDS[try]
-    local function pin(k) return math.tointeger(config[k]) end
-    if src == "board" then
-      if not serial.supported and pin("rx") < 0 then return failed("no_uart") end
-      local ok, e = pcall(serial.begin, baud, nil, pin("rx"), pin("tx"))
-      if not ok then return failed("error", e) end
-      port = 0
-    else
-      if ext.status().source ~= "module" then return failed("wrong_source") end
-      if not ext.ready() then return failed("no_link") end
-      if not ext.uart_begin(pin("mod_port"), pin("mod_rx"), pin("mod_tx"), baud) then return failed("error", ext.error()) end
-      port = pin("mod_port")
-    end
+    if config.rx == "" then return failed("no_pin") end
+    local rx = ext.pin(config.rx)
+    if not rx then return failed("error", "unknown pin " .. config.rx) end
+    src = rx:find("^EXT") and "module" or "board"
+    if not ext.ready(rx) then return failed("no_link") end
+    local p1 = ext.uart_begin(rx, config.tx, baud)
+    if not p1 then return failed("error", ext.error()) end
+    port = p1
     state = "no_data"
   end
 
   local function read()
-    if src == "board" then
-      local n = serial.available()
-      return n > 0 and serial.read(math.min(n, 512)) or ""
-    end
-    if not ext.ready() then error("no link", 0) end
+    if not ext.ready(config.rx) then error("no link", 0) end
     local n = ext.uart_available(port)
     return n > 0 and ext.uart_read(port, math.min(n, 512)) or ""
   end
@@ -67,7 +55,7 @@ return function()
     for _i = 1, 8 do
       local ok, data = pcall(read)
       if not ok then -- зник модуль / порт закрив інший скрипт: за секунду — знову
-        if src == "module" and not ext.ready() then return failed("no_link") end
+        if not ext.ready(config.rx) then return failed("no_link") end
         return failed("error", tostring(data))
       end
       if data == "" then break end
@@ -77,8 +65,7 @@ return function()
     local talks = p.good > good0
     if now - heard > FRESH_MS then
       state = "no_data"
-      if src == "module" then return open() end -- налаштування порту на модулі міг змінити інший скрипт
-      if bytes > 0 then opened_at, bytes, good0 = now, 0, p.good end
+      return open() -- порт міг забрати інший скрипт, модуль — перезапуститись
     elseif talks then
       state = p.at and now - p.at <= FRESH_MS and "fix" or "no_fix"
     elseif bytes > 0 and now - opened_at > 2500 then
@@ -91,11 +78,11 @@ return function()
       end
     end
     -- Протокол: попросити приймач (u-blox), якщо шле не той. Тричі — далі, мабуть, не u-blox або не підключено TX
-    local can = src == "board" or config.mod_tx >= 0
+    local can = config.tx ~= ""
     if talks and can and config.proto ~= "auto" and p.proto ~= config.proto and tries < 3 and now - asked > 3000 then
       tries, asked = tries + 1, now
       for _i, m in ipairs(Parser.setup(config.proto)) do
-        if src == "board" then serial.write(m) else ext.uart_write(port, m) end
+        ext.uart_write(port, m)
       end
     end
   end

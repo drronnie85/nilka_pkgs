@@ -1,17 +1,13 @@
 -- @name GPS
 -- @desc GPS receiver: state and connection settings for all apps
 -- @author nilka
--- @version 1.0
+-- @version 1.1
 -- @icon icon.png
--- @requires uart|ext
--- @config source select "Source" default=auto options=auto,board,module help="Where the receiver is wired: board pins or the extension module. Auto: the board if it has UART pins"
+-- @requires ext
+-- @config rx pin "RX" need=in help="Our pin wired to the receiver TX"
+-- @config tx pin "TX" need=out help="Our pin wired to the receiver RX. Only needed to switch the protocol"
 -- @config baud select "Baud rate" default=auto options=auto,4800,9600,19200,38400,57600,115200 help="Auto: tries the usual rates until the data makes sense"
 -- @config proto select "Protocol" default=auto options=auto,nmea,ubx help="NMEA: text, every receiver. UBX: binary u-blox, reports the real accuracy. Auto: whatever comes. To switch a u-blox receiver its RX must be wired to our TX"
--- @config mod_rx number "Module RX" default=20 min=0 max=48 help="Module GPIO wired to the receiver TX"
--- @config mod_tx number "Module TX" default=-1 min=-1 max=48 help="Module GPIO wired to the receiver RX. Only needed to switch the protocol. -1: not connected"
--- @config mod_port number "Module port" default=0 min=0 max=2 help="UART number on the module (C3: 0 or 1)"
--- @config rx number "Board RX" default=-1 min=-1 max=48 help="GPIO wired to the receiver TX. -1: the default pin of the board"
--- @config tx number "Board TX" default=-1 min=-1 max=48 help="GPIO wired to the receiver RX. -1: the default pin of the board"
 --
 -- Один скрипт — і застосунок, і сервіс (--service).
 if arg[1] == "--service" then
@@ -24,7 +20,10 @@ nilka.need_gui()
 local gps = dofile("/usr/lib/gps.lua")
 
 local m = ui.Menu("GPS")
-local i_state = m:add("refresh", "...", "")
+local i_state = m:add("refresh", "...", "", function() -- помилка — докладно
+  local e = gps.read().error
+  if e then ui.notify(e, 5000, "error") end
+end)
 local i_lat = m:add("gps", _("Lat"), "-")
 local i_lon = m:add("gps", _("Lon"), "-")
 local i_acc = m:add("ok", _("Accuracy"), "-")

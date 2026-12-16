@@ -32,11 +32,11 @@ end
 
 return {
     name = "gps",
-    version = "1.0",
+    version = "1.1",
     title = { en = "GPS", uk = "GPS" },
     desc = { en = "GPS receiver (NMEA, UBX): service with data for all apps, status bar widget",
              uk = "GPS-приймач (NMEA, UBX): сервіс з даними для всіх застосунків, віджет статусбару" },
-    requires = { "uart|ext" },
+    requires = { "ext" },
     author = "nilka",
     main = "gps.lua",
     install = function(pkg)

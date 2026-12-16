@@ -38,11 +38,11 @@ local function satellite(x, y, color, waves)
   end
 end
 
+local shown -- що намальовано: полотно лишається між кадрами, тож без змін не малюємо
+
 function nilka.draw()
-  display.clear()
   local g = gps.read()
   local s = g.state
-  if s == "off" then return end
   local c, waves = COLORS[s] or RED, 0
   if s == "fix" then
     c, waves = (g.acc and g.acc <= ROUGH) and GREEN or YELLOW, 2
@@ -50,6 +50,11 @@ function nilka.draw()
     phase = (phase + 1) % 3
     waves = phase
   end
+  local sign = table.concat({s == "off" and "" or s, c, waves, config.count and g.sats or ""}, " ")
+  if sign == shown then return end
+  shown = sign
+  display.clear()
+  if s == "off" then return end
   satellite(0, 0, c, waves)
   if config.count and (s == "fix" or s == "no_fix") then display.text(tostring(g.sats or 0), 20, 0, c, 14) end
 end

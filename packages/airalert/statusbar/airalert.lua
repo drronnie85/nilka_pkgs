@@ -1,17 +1,19 @@
 -- @name Air alert
 -- @icon bell
--- @desc Air raid alert: red, yellow, green — none, grey — no data
--- @config hide bool "Hide when clear" default=false
+-- @desc Air raid alert: red missile or yellow plane; no alert — nothing
 nilka.fps = 0.5
 
-local COLORS = {red = 0xFF3030, yellow = 0xFFC800, clear = 0x40D060, nodata = 0x808890, setup = 0x808890}
+local icons = dofile("/usr/lib/airalert_icons.lua")
+local ICON = {red = "missile", yellow = "plane"}
+local COLOR = {red = 0xFF3030, yellow = 0xFFC800}
+local shown
 
 function nilka.draw()
-  display.clear()
   local i = service.info("airalert")
-  if not i or not i.running then return end
-  local level = i.status:match("^%l+") or "nodata"
-  if level == "clear" and config.hide then return end
-  display.text(display.symbol((level == "red" or level == "yellow") and "warning" or "bell"), 0, 0,
-    COLORS[level] or COLORS.nodata, 14)
+  local level = i and i.running and i.status:match("^%l+") or ""
+  if not ICON[level] then level = "" end
+  if level == shown then return end -- кадр лишається на полотні
+  shown = level
+  display.clear()
+  if level ~= "" then icons.draw(ICON[level], 0, 0, 18, COLOR[level]) end
 end

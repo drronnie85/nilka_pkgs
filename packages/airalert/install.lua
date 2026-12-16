@@ -2,7 +2,7 @@
 -- віджет статусбару airalert (Settings -> Екран -> Статусбар, спершу в «Вимкнено»).
 return {
     name = "airalert",
-    version = "1.0",
+    version = "1.1",
     requires = { "wifi" },
     title = { en = "Air alert", uk = "Тривога" },
     desc = { en = "Air raid alerts in Ukraine: voice messages for the chosen region (siren.pp.ua)",

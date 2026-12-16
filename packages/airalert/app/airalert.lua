@@ -1,17 +1,19 @@
 -- @name Air alert
 -- @desc Air raid alerts in Ukraine: voice messages for the chosen region (siren.pp.ua)
 -- @author nilka
--- @version 1.0
+-- @version 1.1
 -- @icon bell
 -- @requires wifi
--- @config region text "Region ID" maxlen=6 help="Choose the region in the app itself"
+-- @config region select "Region" from=regions.lua
 -- @config volume number "Volume" default=80 min=0 max=100 step=5 unit=%
 -- @config quiet_from number "Quiet from" default=0 min=0 max=23 unit=h help="In quiet hours only a red alert sounds. Equal hours: off"
 -- @config quiet_to number "Quiet to" default=0 min=0 max=23 unit=h
 --
 -- Один скрипт — і застосунок (без аргументів), і сервіс (--service [BASE]; BASE — інший сервер, для перевірки).
--- Сервіс раз на 10 с питає siren.pp.ua і грає sounds/{red,yellow,off}.mp3. Його стан — рядок service.set_status
--- "LEVEL | регіон | райони | від" (LEVEL: red yellow clear nodata setup) — з нього читають застосунок і віджет.
+-- Сервіс раз на 10 с питає siren.pp.ua, грає sounds/{red,yellow,off}.mp3 і показує тривогу на весь екран (alert.lua).
+-- Його стан — рядок service.set_status "LEVEL | регіон | райони | від | станом на" (LEVEL: red yellow clear; wait —
+-- відповіді ще не було; setup — регіон не вибрано) — з нього читають застосунок і віджет. Немає зв'язку — лишається
+-- останній відомий стан, а «станом на» — час останньої відповіді (інакше порожнє).
 --
 -- Рівень на сервері: червоний — ракети або масовані дрони, жовтий — дрони. Самого типу цілі siren.pp.ua не дає.
 
@@ -20,10 +22,20 @@ local BASE = "https://siren.pp.ua/api/v3"
 local PERIOD = 10 -- с; сервер дозволяє 50 запитів на хвилину з однієї адреси
 local DIR = fs.path(arg[0]):match("^(.*)/[^/]*$")
 local SERVICE = "airalert"
+local STALE = 60000 -- мс без відповіді, після яких застосунок показує «станом на»
 
-local LEVEL_TEXT = {red = _("Red alert"), yellow = _("Yellow alert"), clear = _("No alert"), nodata = _("No data"),
+local LEVEL_TEXT = {red = _("Red alert"), yellow = _("Yellow alert"), clear = _("No alert"), wait = "...",
   setup = _("Choose a region")}
 local NOTIFY = {red = _("Red air alert"), yellow = _("Yellow air alert")}
+
+-- Екран тривоги — окремий скрипт (повноекранне полотно на 5 с), щоб сервіс ніколи не чекав на нього
+local function show_alert(level, name)
+  if ui.launch and nilka.screen then
+    ui.launch(DIR .. "/alert.lua", level, name)
+  else
+    ui.notify(NOTIFY[level] .. ": " .. name, 10000, "silent")
+  end
+end
 
 -- Звук. Гучність тривоги — своя: на час повідомлення ставиться загальна, потім повертається --------------------------
 local voice, saved, loud
@@ -77,16 +89,17 @@ local function fetch(url) -- -> тіло | nil, помилка
 end
 
 local function serve(base)
-  local region, st, last
+  local region, st, last, seen, failed
   local heard = false -- про цю тривогу вже було чути (тоді чути й відбій)
 
   local function status(level, r)
-    local detail, since = "", ""
+    local detail, since, stale = "", "", ""
     if r and last and last.level > core.CLEAR then
       if not last.whole and r.total > 0 then detail = #last.areas .. "/" .. r.total end
       if last.since then since = os.date("%H:%M", last.since) end
     end
-    service.set_status(table.concat({level, r and r.name or "", detail, since}, " | "))
+    if r and seen and sys.millis() - seen.ms > STALE then stale = seen.at end
+    service.set_status(table.concat({level, r and r.name or "", detail, since, stale}, " | "))
   end
 
   local function event(e)
@@ -100,15 +113,13 @@ local function serve(base)
         play(e, config.volume)
         if e == "red" and vibro.available then vibro.play("alert") end
       end
-      ui.notify(NOTIFY[e] .. ": " .. region.name, 10000, "silent")
+      show_alert(e, region.name)
     elseif e == "down" then
       ui.notify(NOTIFY.yellow .. ": " .. region.name, 6000, "silent")
     elseif e == "clear" then
       if heard then play("off", config.volume) end
       heard = false
       ui.notify(_("Air alert is over") .. ": " .. region.name, 8000, "silent")
-    elseif e == "lost" then
-      ui.notify(_("Air alert: no data"), 5000, "silent")
     end
   end
 
@@ -116,9 +127,9 @@ local function serve(base)
     ui._reload_config()
     if not region or region.id ~= config.region then
       region = core.region(config.region or "")
-      st, last, heard = core.new(), nil, false
+      st, last, seen, failed, heard = core.new(), nil, nil, false, false
       silence()
-      if region then status("nodata", region) end
+      if region then status("wait", region) end
     end
     if not region then
       status("setup")
@@ -126,12 +137,17 @@ local function serve(base)
       local body, err = fetch(base .. "/" .. region.path)
       if service.stopping() then break end
       local res = body and core.parse(body, region)
-      if not res and st.fails == 0 then print("no data:", err or "unexpected answer") end
+      if res then
+        seen = {ms = sys.millis(), at = os.date("%H:%M")}
+      elseif not failed then
+        print("no data:", err or "unexpected answer") -- лише в журнал, раз на кожну втрату
+      end
+      failed = not res
       local e = core.step(st, res and res.level)
       -- Перша відповідь «немає» ще не відбій: до підтвердження показуємо попередню тривогу
       if res and (res.level > core.CLEAR or st.level == core.CLEAR) then last = res end
       if e then event(e) end
-      if st.lost or not st.level then status("nodata", region) else status(core.NAMES[st.level], region) end
+      status(st.level and core.NAMES[st.level] or "wait", region)
     end
     collectgarbage() -- сервіс живе тижнями: сміття запиту (внутрішня RAM) — одразу, а не коли купа подвоїться
     pause(PERIOD * 1000)
@@ -153,10 +169,10 @@ local function save(key, v)
   ui._reload_config()
 end
 
-local function read_status() -- -> LEVEL, регіон, райони, від
+local function read_status() -- -> LEVEL, регіон, райони, від, станом на
   local i = service.info(SERVICE)
   if not i or not i.running then return "stopped" end
-  return i.status:match("^(%l+) | (.-) | (.-) | (.*)$")
+  return i.status:match("^(%l+) | (.-) | (.-) | (.-) | (.*)$")
 end
 
 -- Область, потім «уся область» або район
@@ -186,11 +202,12 @@ local function pick_region()
 end
 
 local function sounds_menu()
-  local m = ui.Menu(_("Test sound"))
+  local m = ui.Menu(_("Test"))
   local function item(icon, text, name)
     m:add(icon, text, function()
       if config.volume <= 0 then ui.notify(_("Volume is 0"), 2000, "silent") end
       play(name, config.volume)
+      if name ~= "off" then show_alert(name, LEVEL_TEXT[name]) end
     end)
   end
   item("warning", LEVEL_TEXT.red, "red")
@@ -229,12 +246,13 @@ local i_state, i_region, i_quiet, i_run
 local dirty
 
 local function refresh()
-  local level, name, areas, since = read_status()
+  local level, name, areas, since, stale = read_status()
   local r = core.region(config.region or "")
-  if level ~= "stopped" and r and name ~= r.name then level, areas, since = "nodata", "", "" end -- сервіс ще не перечитав
-  local text = level == "stopped" and _("Service is off") or LEVEL_TEXT[level or "nodata"]
+  if level ~= "stopped" and r and name ~= r.name then level, areas, since, stale = "wait", "", "", "" end -- сервіс ще не перечитав
+  local text = level == "stopped" and _("Service is off") or LEVEL_TEXT[level or "wait"]
   local value = since and since ~= "" and (_("since %s", since)) or ""
   if areas and areas ~= "" then value = areas .. " " .. value end
+  if stale and stale ~= "" then value = _("as of %s", stale) end
   m:set(i_state, {icon = (level == "red" or level == "yellow") and "warning" or level == "clear" and "ok" or "refresh",
     text = text, value = value})
   m:set_value(i_region, r and r.name or "-")
@@ -247,7 +265,7 @@ i_state = m:add("refresh", "...", "", function() ui.view_text(_("Air alert"), AB
 i_region = m:add("gps", _("Region"), "-", pick_region)
 m:slider("volume", _("Volume"), {min = 0, max = 100, step = 5, value = config.volume, unit = "%"},
   function(_m, _i, v) dirty = v end)
-m:add("play", _("Test sound"), sounds_menu)
+m:add("play", _("Test"), sounds_menu)
 i_quiet = m:add("bell", _("Quiet hours"), "", quiet_menu)
 i_run = m:add("power", _("Service"), "", function()
   local on = read_status() ~= "stopped"

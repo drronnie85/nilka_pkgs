@@ -56,6 +56,7 @@ Tracker = {
     tiles = {},
     needed = {},   -- тайли поточного вигляду (ключ -> true)
     missing = {},  -- ключ -> true: файлу немає, чекає завантаження
+    loaded = 0,    -- лічильник змін у tiles (для drawSign)
     failed = {},   -- ключ -> час невдалого завантаження
     lastTouch = nil,
 }
@@ -147,15 +148,22 @@ function Tracker:update(delta)
 
     -- нові тайли: по одному за кадр, щоб між завантаженнями карта малювалась
     self:downloadNext()
+    self:loadNext()
 
     if self.latitude ~= nil and self.longitude ~= nil then
         local keyboard = controller.get_state()
 
-        -- якщо є координати GPS та натиснуто Start, то переходимо на них
-        if keyboard.start.just_pressed and self.gps ~= nil and self.gps.read().lat ~= nil then
+        -- Start, A або дотик: перейти на координати GPS, якщо вони є
+        local go = keyboard.start.just_pressed or keyboard.activate
+        if go and self.gps ~= nil and self.gps.read().lat == nil then
+            ui.notify("GPS: " .. self.gps.text())
+            go = false
+        end
+        if go and self.gps ~= nil then
             local fix = self.gps.read()
             self.latitude, self.longitude = fix.lat, fix.lon
             self.positionBase = nil
+            self.lastTouch = nil
         else
             -- корегуємо zoom (d+, c-)
             local dir_zoom = 0
@@ -281,18 +289,30 @@ function Tracker:calculateTiles()
         end
     end
     
-    -- тайли з картки — одразу; яких немає — у чергу на завантаження (downloadNext)
-    self.needed = tiles
-    for key, value in pairs(tiles) do
+    self.needed = tiles -- самі тайли — loadNext
+end
+
+-- Тайл із картки: по одному за кадр, від центру (декодування — ~0.4 с), тож карта з'являється одразу й не завмирає
+-- на всі тайли разом. Чого на картці немає — у чергу на завантаження (downloadNext)
+function Tracker:loadNext()
+    local best, bestDist = nil, nil
+    for key in pairs(self.needed) do
         if self.tiles[key] == nil and not self.missing[key] then
-            local path = string.format("%s/%s.png", TILES_DIR, key)
-            local success, tile = pcall(resources.load_image, path, BLACK)
-            if success then
-                self.tiles[key] = tile
-            else
-                self.missing[key] = true
+            local dist = self:tileDistance(key)
+            if bestDist == nil or dist < bestDist then
+                best, bestDist = key, dist
             end
         end
+    end
+    if best == nil then
+        return
+    end
+    local success, tile = pcall(resources.load_image, string.format("%s/%s.png", TILES_DIR, best), BLACK)
+    if success then
+        self.tiles[best] = tile
+        self.loaded = self.loaded + 1
+    else
+        self.missing[best] = true
     end
 end
 
@@ -329,6 +349,7 @@ function Tracker:tileDownloaded(key, response)
         self.failed[key] = nil
         if self.needed[key] then
             self.tiles[key] = tile
+            self.loaded = self.loaded + 1
         else
             resources.delete(tile) -- поки вантажився, карту зсунули
         end
@@ -379,7 +400,25 @@ function Tracker:downloadNext()
     end
 end
 
+-- Усе, від чого залежить кадр
+function Tracker:drawSign(gpsText)
+    local g = self.positionGPS
+    local zoomShown = self.zoomChangedAt ~= nil and util.time() - self.zoomChangedAt < 5
+    return table.concat({tostring(self.latitude), tostring(self.longitude), self.zoom, self.loaded, self:pendingCount(),
+        g.tileX or "", g.tileY or "", g.offsetX or "", g.offsetY or "", tostring(zoomShown), gpsText}, " ")
+end
+
 function Tracker:draw()
+    -- знизу — GPS: координати й супутники (жовтим), а без свіжих даних — чому їх немає (сірим)
+    local lat, lon = self.gps.position()
+    local gpsText = lat and string.format("%.5f  %.5f  %d", lat, lon, self.gps.read().sats or 0) or "GPS: " .. self.gps.text()
+    local gpsColor = lat and YELLOW or GRAY
+    local sign = self:drawSign(gpsText)
+    if sign == self.drawn then -- нічого не змінилось: на екрані лишається попередній кадр
+        return
+    end
+    self.drawn = sign
+
     display.fill_screen(BLACK)
     if self.positionBase ~= nil then
         -- малюємо тайли
@@ -391,16 +430,16 @@ function Tracker:draw()
                 local key = string.format("%d/%d/%d", self.zoom, tileX, tileY) 
                 if self.tiles[key] ~= nil then
                     display.draw_image(self.tiles[key], offsetX, offsetY)
+                end
 
-                    if tileX == self.positionGPS.tileX and tileY == self.positionGPS.tileY then
-                        self.positionGPS.x = offsetX + self.positionGPS.offsetX
-                        self.positionGPS.y = offsetY + self.positionGPS.offsetY
-                    end
-
-                    if tileX == self.positionManual.tileX and tileY == self.positionManual.tileY then
-                        self.positionManual.x = offsetX + self.positionManual.offsetX
-                        self.positionManual.y = offsetY + self.positionManual.offsetY
-                    end
+                -- курсори — і там, де тайл ще вантажиться
+                if tileX == self.positionGPS.tileX and tileY == self.positionGPS.tileY then
+                    self.positionGPS.x = offsetX + self.positionGPS.offsetX
+                    self.positionGPS.y = offsetY + self.positionGPS.offsetY
+                end
+                if tileX == self.positionManual.tileX and tileY == self.positionManual.tileY then
+                    self.positionManual.x = offsetX + self.positionManual.offsetX
+                    self.positionManual.y = offsetY + self.positionManual.offsetY
                 end
             end
         end
@@ -425,10 +464,6 @@ function Tracker:draw()
     else
         draw_text(coords, SCREEN_WIDTH / 2, FONT_HEIGHT / 2, WHITE)
     end
-    -- знизу — GPS: координати й супутники (жовтим), а без свіжих даних — чому їх немає (сірим)
-    local lat, lon = self.gps.position()
-    local gpsText = lat and string.format("%.5f  %.5f  %d", lat, lon, self.gps.read().sats or 0) or "GPS: " .. self.gps.text()
-    local gpsColor = lat and YELLOW or GRAY
     if ROUND then
         draw_text_arc(gpsText, 90, gpsColor)
     else

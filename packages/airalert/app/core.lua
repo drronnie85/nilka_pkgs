@@ -79,39 +79,29 @@ function M.parse(body, r)
 end
 
 -- Стан між запитами. step(st, level | nil) -> подія: "red" "yellow" (звук), "down" (червоний -> жовтий), "clear",
--- "lost" / "back" (зв'язок), nil — нічого нового
+-- nil — нічого нового. Невдалий запит (level nil) стану не міняє: лишається останній відомий
 M.CONFIRM = 2 -- стільки відповідей підряд «тривоги немає», щоб оголосити відбій
-M.LOST = 4 -- стільки невдалих запитів підряд — «немає даних»
 
-function M.new() return {level = nil, clear = 0, fails = 0, lost = false} end
+function M.new() return {level = nil, clear = 0} end
 
 function M.step(st, level)
-  if not level then
-    st.fails = st.fails + 1
-    if st.fails >= M.LOST and not st.lost then
-      st.lost = true
-      return "lost"
-    end
-    return nil
-  end
-  local back = st.lost
-  st.fails, st.lost = 0, false
+  if not level then return nil end
   local old = st.level
   if level == M.CLEAR then
     if old and old > M.CLEAR then
       st.clear = st.clear + 1
-      if st.clear < M.CONFIRM then return back and "back" or nil end
+      if st.clear < M.CONFIRM then return nil end
       st.level, st.clear = M.CLEAR, 0
       return "clear"
     end
     st.level = M.CLEAR
-    return back and "back" or nil
+    return nil
   end
   st.clear = 0
   st.level = level
   if not old or level > old then return M.NAMES[level] end
   if level < old then return "down" end
-  return back and "back" or nil
+  return nil
 end
 
 -- Години тиші: from..to (може через північ); однакові — вимкнено

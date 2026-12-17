@@ -35,7 +35,7 @@ Tracker = {
 
     zoom = nil,
     zoomChangedAt = nil,
-    zoomMin = 10,
+    zoomMin = 0, -- увесь світ — один тайл
     zoomMax = 19, -- тайли OSM є до 19
 
     latDegPerPx = nil,
@@ -87,6 +87,13 @@ function latLonToTile(lat, lon, zoom)
         offsetX = offsetX,
         offsetY = offsetY
     }
+end
+
+-- Ключ тайла "z/x/y": карта замкнена по довготі (x — по колу), за полюсами тайлів немає (nil)
+local function tileKey(zoom, x, y)
+    local n = math.floor(2 ^ zoom)
+    if y < 0 or y >= n then return nil end
+    return string.format("%d/%d/%d", zoom, x % n, y)
 end
 
 function degreesPerPixel(lat, zoom)
@@ -173,7 +180,7 @@ function Tracker:update(delta)
                 dir_zoom = -1
             elseif keyboard.rotate and keyboard.rotate ~= 0 then
                 -- енкодер (Knob): за годинниковою — ближче
-                dir_zoom = keyboard.rotate > 0 and 1 or -1
+                dir_zoom = keyboard.rotate
             end
             if dir_zoom ~= 0 then
                 self.zoomChangedAt = util.time()
@@ -226,6 +233,8 @@ function Tracker:update(delta)
         end
 
         if self.positionBase == nil then
+            self.longitude = (self.longitude + 180) % 360 - 180
+            self.latitude = math.clamp(self.latitude, -85, 85)
             self.positionManual = latLonToTile(self.latitude, self.longitude, self.zoom)
             self.latDegPerPx, self.lonDegPerPx = degreesPerPixel(self.latitude, self.zoom)
             self:calculateTiles()
@@ -276,8 +285,8 @@ function Tracker:calculateTiles()
     local tiles = {}
     for x = 0, tilesX - 1 do
         for y = 0, tilesY - 1 do
-            local key = string.format("%d/%d/%d", self.zoom, firstTileX + x, firstTileY + y) 
-            tiles[key] = 1
+            local key = tileKey(self.zoom, firstTileX + x, firstTileY + y)
+            if key then tiles[key] = 1 end
         end
     end
 
@@ -334,7 +343,9 @@ function Tracker:tileDistance(key)
     if x == nil or p.tileX == nil then
         return 0
     end
-    local dx = (tonumber(x) - p.tileX) * TILE_WIDTH + TILE_WIDTH / 2 - p.offsetX
+    local n = math.floor(2 ^ self.zoom)
+    local tx = (tonumber(x) - p.tileX + n // 2) % n - n // 2 -- найближча копія: карта по колу
+    local dx = tx * TILE_WIDTH + TILE_WIDTH / 2 - p.offsetX
     local dy = (tonumber(y) - p.tileY) * TILE_HEIGHT + TILE_HEIGHT / 2 - p.offsetY
     return dx * dx + dy * dy
 end
@@ -427,14 +438,18 @@ function Tracker:draw()
             for y = 0, self.positionBase.tilesY - 1 do
                 local tileX, tileY = self.positionBase.tileX + x, self.positionBase.tileY + y
                 local offsetX, offsetY = self.positionBase.offsetX + x * TILE_WIDTH, self.positionBase.offsetY + y * TILE_HEIGHT
-                local key = string.format("%d/%d/%d", self.zoom, tileX, tileY) 
-                if self.tiles[key] ~= nil then
+                local key = tileKey(self.zoom, tileX, tileY)
+                if key and self.tiles[key] ~= nil then
                     display.draw_image(self.tiles[key], offsetX, offsetY)
                 end
 
                 -- курсори — і там, де тайл ще вантажиться
-                if tileX == self.positionGPS.tileX and tileY == self.positionGPS.tileY then
-                    self.positionGPS.x = offsetX + self.positionGPS.offsetX
+                if self.positionGPS.tileX and tileX % math.floor(2 ^ self.zoom) == self.positionGPS.tileX and tileY == self.positionGPS.tileY then
+                    -- на дрібному масштабі світ повторюється: позначка — на копії, ближчій до центру
+                    local gx = offsetX + self.positionGPS.offsetX
+                    if not self.positionGPS.x or math.abs(gx - CENTER_X) < math.abs(self.positionGPS.x - CENTER_X) then
+                        self.positionGPS.x = gx
+                    end
                     self.positionGPS.y = offsetY + self.positionGPS.offsetY
                 end
                 if tileX == self.positionManual.tileX and tileY == self.positionManual.tileY then

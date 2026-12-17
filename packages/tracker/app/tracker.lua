@@ -1,7 +1,7 @@
 -- @name    Tracker
 -- @desc    OSM map with GPS coordinates; tap, A or Start goes to them (connection: GPS app); tiles are cached
 -- @author  Андрій Ситников (drronnie85)
--- @version 2.2
+-- @version 2.4
 -- @icon    gps
 -- @config  tiles text "Tile server" default=https://a.tile.openstreetmap.org/%s.png help="Tile URL; %s is z/x/y"
 -- @requires screen wifi
@@ -12,7 +12,7 @@ nilka.need_gui() -- графічний: з оболонки — помилка
         Стрілки, палець   - переміщення
         C, D, енкодер     - маштабування
         Start, A, дотик   - перейти на координати з GPS (при наявності)
-        B                 - вихід
+        B, ривок кільцем ліворуч - вихід (праворуч — як A)
     Стан (координати, масштаб) — state, тайли — fs.data_dir()/tiles (/home/nilka/appdata/usr/apps/tracker/...)
 --]]
 
@@ -36,7 +36,7 @@ function lilka.init()
     
     tracker = Tracker:new({
         gps = GPS,
-        zoom = math.clamp(state.zoom or 13, 10, 19), -- старий стан міг лишитись із 20
+        zoom = math.clamp(state.zoom or 13, 0, 19), -- старий стан міг лишитись із 20
         latitude = state.latitude,
         longitude = state.longitude,
         inited = state.latitude ~= nil and state.longitude ~= nil

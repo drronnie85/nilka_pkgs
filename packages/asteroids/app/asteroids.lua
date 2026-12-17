@@ -1,7 +1,7 @@
 -- @name    Asteroids
 -- @desc    Classic arcade: shoot the asteroids, don't crash
 -- @author  Andrii "and3rson" Dunai
--- @version 1.4
+-- @version 1.5
 -- @icon    game
 -- @requires screen
 nilka.need_gui() -- графічний: з оболонки — помилка
@@ -24,6 +24,8 @@ nilka.need_gui() -- графічний: з оболонки — помилка
     утримання пальця — тяга, тап на заставці / після смерті — старт; свайп від верху — вихід.
 
 --]]
+
+nilka.spin_gestures = false -- енкодер — кермо: кожен крок одразу, різкий поворот — не «назад»
 
 WHITE = display.color565(255, 255, 255)
 BLACK = display.color565(0, 0, 0)

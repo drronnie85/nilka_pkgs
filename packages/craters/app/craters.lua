@@ -1,7 +1,7 @@
 -- @name    Craters
 -- @desc    OSM map: tap to blow it up, the crater stays forever
 -- @author  nilka
--- @version 1.7
+-- @version 1.9
 -- @icon    icon.png
 -- @config  radius number "Blast size" default=28 min=8 max=90 step=2 unit=px help="Crater radius on screen at the moment of the blast (zoomed out — smaller, zoomed in — bigger)"
 -- @config  sound  bool   "Sound"      default=true
@@ -480,7 +480,7 @@ function nilka.update(dt)
     local dz = (s.rotate or 0)
     if s.c.just_pressed then dz = dz + 1 end
     if s.d.just_pressed then dz = dz - 1 end
-    if dz ~= 0 then setZoom(state.zoom + (dz > 0 and 1 or -1)) end
+    if dz ~= 0 then setZoom(state.zoom + dz) end
 
     -- рух стрілками
     local mx, my = 0, 0

@@ -1,7 +1,7 @@
 -- @name    Drummer Cat
 -- @desc    The cat taps along with your presses
 -- @author  nilka
--- @version 1.3
+-- @version 1.4
 -- @icon    audio
 -- @requires screen
 -- Кіт-барабанщик: б'є лапами під твої натискання.
@@ -10,6 +10,7 @@
 nilka.need_gui() -- графічний: з оболонки — помилка
 
 nilka.fullscreen = true
+nilka.spin_gestures = false -- кільце — лапи: кожен крок одразу
 
 local W, H = display.width, display.height
 

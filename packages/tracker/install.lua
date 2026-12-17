@@ -1,7 +1,7 @@
 -- Пакет nilka: Tracker. Типове встановлення: app/ -> /usr/apps/tracker, ярлик на робочому столі.
 return {
     name = "tracker",
-    version = "2.2",
+    version = "2.3",
     requires = { "screen", "wifi" },
     depends = { "gps>=1.0" },
     title = { en = "Tracker", uk = "Трекер" },

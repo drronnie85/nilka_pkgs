@@ -23,7 +23,7 @@ nilka.fullscreen = true
 nilka.capture_back = true -- C/D — масштаб (а не «додому»/«налаштування»), вихід — сам
 
 local TILE = 256
-local TILES_DIR = fs.data_dir() .. "/tiles" -- кеш тайлів OSM: ~/appdata/<шлях>/craters/data/tiles
+local TILES_DIR = fs.cache_dir() .. "/tiles" -- кеш тайлів OSM: ~/appdata/<шлях>/craters/cache/tiles
 local TILE_URL = "https://a.tile.openstreetmap.org/%s.png"
 local RETRY_AFTER = 10 -- с
 local ZOOM_MIN, ZOOM_MAX = 3, 19

@@ -41,7 +41,7 @@ local STYLES = { bold = 1, dim = 2, italic = 3, underline = 4, blink = 5, revers
 local COLS, ROWS, LIST_ROWS, PW
 local function layout()
     COLS, ROWS = raw.size()
-    if COLS < 40 or ROWS < 10 then COLS, ROWS = math.max(COLS, 40), math.max(ROWS, 10) end
+    if COLS < 30 or ROWS < 10 then COLS, ROWS = math.max(COLS, 30), math.max(ROWS, 10) end
     LIST_ROWS = ROWS - 5 -- рамка зверху, підсумок, рамка знизу, статус, клавіші
     PW = math.floor(COLS / 2)
 end

@@ -72,17 +72,21 @@ print(g.state, g.sats, g.view, g.acc, g.speed)
 
 ```
 packages/NAME/install.lua   опис пакета (name, version, title, desc, author, main, desktop, depends, ...)
-packages/NAME/app/...       -> /home/apps/NAME (застосунок)
-packages/NAME/bin/...       -> /home/bin (команди оболонки, у PATH)
-packages/NAME/lib/...       -> /home/lib (спільні Lua-бібліотеки, у package.path; require з будь-якого скрипта)
+packages/NAME/app/...       -> /usr/apps/NAME (застосунок)
+packages/NAME/bin/...       -> /usr/bin (команди оболонки, у PATH)
+packages/NAME/lib/...       -> /usr/lib (спільні Lua-бібліотеки, у package.path; require з будь-якого скрипта)
+packages/NAME/themes/ID/    -> /usr/share/themes/ID (тема інтерфейсу: theme.lua і файли; в install.lua — kind = "theme")
+packages/NAME/statusbar/... -> /usr/share/statusbar (віджети статусбару)
+packages/NAME/widgets/...   -> /usr/share/widgets (віджети робочого столу)
+packages/NAME/keyboards/... -> /usr/share/keyboards (розкладки клавіатури; в install.lua — kind = "keyboard")
 pkgs/NAME-VERSION.zip       зібрані пакети
 index.lua                   індекс: return { packages = { {name, version, title, desc, author, depends, file, size, sha256}, ... } }
 ```
 
 Залежності — `depends = { "NAME>=1.0" }` в `install.lua`: `pkg install` ставить увесь ланцюжок залежностей,
-`pkg remove` не дає видалити те, від чого залежать інші (`-f` — примусово). Бібліотеки — папка `lib/` пакета (-> `/home/lib`).
+`pkg remove` не дає видалити те, від чого залежать інші (`-f` — примусово). Бібліотеки — папка `lib/` пакета (-> `/usr/lib`).
 
-Формат `install.lua` і хуки (install/upgrade/remove) — `docs/lua-api.md` у nilka, розділ «pkg — пакети».
+Формат `install.lua` і хуки (install/upgrade/remove) — `docs/lua/packages.md` у nilka; теми й розкладки — `docs/lua/themes.md`.
 
 ## Додати або оновити пакет
 

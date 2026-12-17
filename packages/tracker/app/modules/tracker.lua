@@ -4,9 +4,9 @@
 --]]
 
 TILE_WIDTH,     TILE_HEIGHT    = 256,              256
--- Кеш тайлів OSM — у папці даних застосунку (nilka: /home/nilka/appdata/usr/apps/tracker/data/tiles);
--- у Keira (нема fs.data_dir) — /home/tracker/tiles від кореня SD
-TILES_DIR = (fs and fs.data_dir) and (fs.data_dir() .. "/tiles") or "/home/tracker/tiles"
+-- Кеш тайлів OSM — у папці кешу застосунку (nilka: /home/nilka/appdata/usr/apps/tracker/cache/tiles);
+-- у Keira (нема fs.cache_dir) — /home/tracker/tiles від кореня SD
+TILES_DIR = (fs and fs.cache_dir) and (fs.cache_dir() .. "/tiles") or "/home/tracker/tiles"
 TILE_URL = (config and config.tiles ~= "" and config.tiles) or "https://a.tile.openstreetmap.org/%s.png"
 SCREEN_WIDTH,   SCREEN_HEIGHT  = display.width,    display.height
 CENTER_X,       CENTER_Y       = SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2

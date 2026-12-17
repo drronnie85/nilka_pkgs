@@ -31,6 +31,7 @@ local NOTIFY = {red = _("Red air alert"), yellow = _("Yellow air alert")}
 -- Екран тривоги — окремий скрипт (повноекранне полотно на 5 с), щоб сервіс ніколи не чекав на нього
 local function show_alert(level, name)
   if ui.launch and nilka.screen then
+    screensaver.wake(7) -- екран спав — потім знову згасне
     ui.launch(DIR .. "/alert.lua", level, name)
   else
     ui.notify(NOTIFY[level] .. ": " .. name, 10000, "silent")

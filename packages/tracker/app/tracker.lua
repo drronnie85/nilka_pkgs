@@ -1,7 +1,7 @@
 -- @name    Tracker
 -- @desc    OSM map with GPS coordinates; tap, A or Start goes to them (connection: GPS app); tiles are cached
 -- @author  Андрій Ситников (drronnie85)
--- @version 2.1
+-- @version 2.2
 -- @icon    gps
 -- @config  tiles text "Tile server" default=https://a.tile.openstreetmap.org/%s.png help="Tile URL; %s is z/x/y"
 -- @requires screen wifi
@@ -19,6 +19,7 @@ nilka.need_gui() -- графічний: з оболонки — помилка
 lilka.show_fps = true
 lilka.show_ram = true
 nilka.fullscreen = true -- без статусбару (до першого display.*: розміри екрана читає modules/tracker)
+if screensaver then screensaver.inhibit(true) end -- на карту дивляться, не торкаючись: екран не гасити (у Keira такого немає)
 
 -- Імена модулів — як файли (LittleFS розрізняє регістр)
 local GPS = require("gps") -- пакет gps: приймач читає його сервіс, тут — лише готовий стан

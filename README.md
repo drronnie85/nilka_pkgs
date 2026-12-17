@@ -1,20 +1,22 @@
 # nilka_pkgs
 
-Репозиторій пакетів для [nilka](https://github.com/drronnie85) — Lua-застосунки й команди оболонки.
+Каталог застосунків для [nilka](https://github.com/drronnie85/nilka) — операційної системи для Knob, Лілки й інших пристроїв на ESP32-S3.
 
-На пристрої (telnet / USB-консоль):
+## Встановити
+
+**На пристрої:** Параметри → Застосунки → Пакети → «Доступні». Цей каталог уже вказано, додавати нічого не треба.
+
+**У командному рядку** (від root або через `sudo`):
 
 ```
-pkg update            # завантажити індекс
-pkg search            # що є ([i] встановлено, [u] є оновлення)
-pkg install asteroids # з залежностями, перевірка sha256
-pkg upgrade           # оновити все встановлене
-pkg remove NAME       # дані застосунку лишаються; pkg purge NAME — разом з ними
-pkg autoremove        # бібліотеки, від яких більше ніхто не залежить
+pkg update               # оновити список
+pkg search               # що є: [i] — встановлено, [u] — є новіша версія
+pkg install asteroids    # поставити разом з усім потрібним
+pkg upgrade              # оновити все
+pkg remove asteroids     # видалити; дані лишаться. Разом з даними — pkg purge
 ```
 
-Цей репозиторій — джерело за замовчуванням. Інші додаються через `pkg source add URL` (список —
-`/etc/pkg/sources.list`, один базовий URL на рядок).
+Свій каталог — `pkg source add URL`.
 
 ## Пакети
 
@@ -30,8 +32,39 @@ pkg autoremove        # бібліотеки, від яких більше ні�
 | `nano` | Текстовий редактор для консолі (команда `nano`) |
 | `theme-it` | Тема «Воно» за мотивами Стівена Кінга: червона кулька, а інколи — дощ і очі у зливостоку |
 | `theme-lilka` | Тема «Лілка»: синій і жовтий трикутники, піксельний шрифт — як на оригінальній Лілці |
-| `theme-starwars` | Тема Star Wars: жовте на чорному, живе зоряне небо, звуки дроїда (Settings → Екран → Тема) |
+| `theme-starwars` | Тема Star Wars: жовте на чорному, живе зоряне небо, звуки дроїда (Параметри → Екран → Тема) |
 | `tracker` | Мапа OSM з координатами GPS (потребує `gps`) |
+
+## Додати свій застосунок
+
+Як написати — [перший застосунок](https://github.com/drronnie85/nilka/blob/main/docs/lua/first-app.md), як зробити з нього пакет —
+[Пакети](https://github.com/drronnie85/nilka/blob/main/docs/lua/packages.md).
+
+### Структура
+
+```
+packages/NAME/install.lua   опис пакета (name, version, title, desc, author, main, desktop, depends, ...)
+packages/NAME/app/...       -> /usr/apps/NAME (застосунок)
+packages/NAME/bin/...       -> /usr/bin (команди оболонки, у PATH)
+packages/NAME/lib/...       -> /usr/lib (спільні Lua-бібліотеки, у package.path; require з будь-якого скрипта)
+packages/NAME/themes/ID/    -> /usr/share/themes/ID (тема інтерфейсу: theme.lua і файли; в install.lua — kind = "theme")
+packages/NAME/statusbar/... -> /usr/share/statusbar (віджети статусбару)
+packages/NAME/widgets/...   -> /usr/share/widgets (віджети робочого столу)
+packages/NAME/keyboards/... -> /usr/share/keyboards (розкладки клавіатури; в install.lua — kind = "keyboard")
+pkgs/NAME-VERSION.zip       зібрані пакети
+index.lua                   індекс: return { packages = { {name, version, title, desc, author, depends, file, size, sha256}, ... } }
+```
+
+Залежності — `depends = { "NAME>=1.0" }` в `install.lua`: `pkg install` ставить увесь ланцюжок залежностей,
+`pkg remove` не дає видалити те, від чого залежать інші (`-f` — примусово). Бібліотеки — папка `lib/` пакета (-> `/usr/lib`).
+
+Формат `install.lua` і хуки (install/upgrade/remove) — [Пакети](https://github.com/drronnie85/nilka/blob/main/docs/lua/packages.md); теми й розкладки — [Теми](https://github.com/drronnie85/nilka/blob/main/docs/lua/themes.md).
+
+### Додати або оновити пакет
+
+1. Покласти файли в `packages/NAME/` (збільшити `version` в `install.lua` при зміні).
+2. `python tools/build.py` — перезбирає `pkgs/*.zip` і `index.lua` (архіви відтворювані: незмінний пакет — той самий sha256).
+3. Закомітити разом `packages/`, `pkgs/` і `index.lua`.
 
 ## gps — API
 
@@ -67,29 +100,3 @@ print(g.state, g.sats, g.view, g.acc, g.speed)
 
 Віджет (праворуч, перед Ext): зелений — точність до 10 м, жовтий — гірша, синій з рухомими хвилями — шукає супутники, сірий — немає
 приймача, червоний — помилка.
-
-## Структура
-
-```
-packages/NAME/install.lua   опис пакета (name, version, title, desc, author, main, desktop, depends, ...)
-packages/NAME/app/...       -> /usr/apps/NAME (застосунок)
-packages/NAME/bin/...       -> /usr/bin (команди оболонки, у PATH)
-packages/NAME/lib/...       -> /usr/lib (спільні Lua-бібліотеки, у package.path; require з будь-якого скрипта)
-packages/NAME/themes/ID/    -> /usr/share/themes/ID (тема інтерфейсу: theme.lua і файли; в install.lua — kind = "theme")
-packages/NAME/statusbar/... -> /usr/share/statusbar (віджети статусбару)
-packages/NAME/widgets/...   -> /usr/share/widgets (віджети робочого столу)
-packages/NAME/keyboards/... -> /usr/share/keyboards (розкладки клавіатури; в install.lua — kind = "keyboard")
-pkgs/NAME-VERSION.zip       зібрані пакети
-index.lua                   індекс: return { packages = { {name, version, title, desc, author, depends, file, size, sha256}, ... } }
-```
-
-Залежності — `depends = { "NAME>=1.0" }` в `install.lua`: `pkg install` ставить увесь ланцюжок залежностей,
-`pkg remove` не дає видалити те, від чого залежать інші (`-f` — примусово). Бібліотеки — папка `lib/` пакета (-> `/usr/lib`).
-
-Формат `install.lua` і хуки (install/upgrade/remove) — `docs/lua/packages.md` у nilka; теми й розкладки — `docs/lua/themes.md`.
-
-## Додати або оновити пакет
-
-1. Покласти файли в `packages/NAME/` (збільшити `version` в `install.lua` при зміні).
-2. `python tools/build.py` — перезбирає `pkgs/*.zip` і `index.lua` (архіви відтворювані: незмінний пакет — той самий sha256).
-3. Закомітити разом `packages/`, `pkgs/` і `index.lua`.

@@ -1,7 +1,7 @@
 -- @name Air alert
 -- @desc Air raid alerts in Ukraine: voice messages for the chosen region (siren.pp.ua)
 -- @author nilka
--- @version 1.1
+-- @version 1.3
 -- @icon bell
 -- @requires wifi
 -- @config region select "Region" from=regions.lua
@@ -20,6 +20,7 @@
 local core = require("core")
 local BASE = "https://siren.pp.ua/api/v3"
 local PERIOD = 10 -- с; сервер дозволяє 50 запитів на хвилину з однієї адреси
+local RETRY = 3 -- с; після невдалого запиту — скоріше
 local DIR = fs.path(arg[0]):match("^(.*)/[^/]*$")
 local SERVICE = "airalert"
 local STALE = 60000 -- мс без відповіді, після яких застосунок показує «станом на»
@@ -151,7 +152,7 @@ local function serve(base)
       status(st.level and core.NAMES[st.level] or "wait", region)
     end
     collectgarbage() -- сервіс живе тижнями: сміття запиту (внутрішня RAM) — одразу, а не коли купа подвоїться
-    pause(PERIOD * 1000)
+    pause((failed and RETRY or PERIOD) * 1000)
   end
   silence()
 end

@@ -19,7 +19,7 @@ return {
   ["paused"] = "пауза",
   ["Saved"] = "Збережено",
   ["Cannot play this file"] = "Не вдалося відтворити",
-  ["microphone is turned off in settings"] = "Мікрофон вимкнено: Параметри → Звук",
+  ["microphone is turned off in settings"] = "Мікрофон вимкнено: Параметри → Екран і звук → Звук",
   ["microphone was turned off"] = "Мікрофон вимкнули",
   ["microphone does not respond"] = "Мікрофон не відповідає",
   ["no space left"] = "Немає місця",

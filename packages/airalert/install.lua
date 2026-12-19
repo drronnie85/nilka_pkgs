@@ -1,8 +1,8 @@
 -- Пакет nilka: Air alert. app/ -> /usr/apps/airalert, ярлик, сервіс airalert (той самий скрипт з --service),
--- віджет статусбару airalert (Settings -> Екран -> Статусбар, спершу в «Вимкнено»).
+-- віджет статусбару airalert (Параметри -> Вигляд -> Статусбар, спершу в «Вимкнено»).
 return {
     name = "airalert",
-    version = "1.2",
+    version = "1.3",
     requires = { "wifi" },
     title = { en = "Air alert", uk = "Тривога" },
     desc = { en = "Air raid alerts in Ukraine: voice messages for the chosen region (siren.pp.ua)",

@@ -1,7 +1,7 @@
 -- @name    Recorder
 -- @desc    Voice recorder: WAV notes from the built-in microphone
 -- @author  nilka
--- @version 1.0
+-- @version 1.1
 -- @icon    icon.png
 -- @requires screen mic
 -- @config  silence number "Stop after silence" default=0 min=0 max=30 step=1 unit=s help="0 — never; the recording stops by itself when it is quiet for this long"

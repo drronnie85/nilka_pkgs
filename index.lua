@@ -4,14 +4,14 @@ return {
     packages = {
         {
             name = "airalert",
-            version = "1.2",
+            version = "1.3",
             title = { en = "Air alert", uk = "Тривога" },
             desc = { en = "Air raid alerts in Ukraine: voice messages for the chosen region (siren.pp.ua)", uk = "Повітряна тривога: голосові повідомлення для вибраної області (siren.pp.ua)" },
             author = "nilka",
             requires = { "wifi" },
-            file = "pkgs/airalert-1.2.zip",
-            size = 233509,
-            sha256 = "3c01f756d4d263efa30a209e83a0a28c266d9ea9635471b9e085bd102cfa583b",
+            file = "pkgs/airalert-1.3.zip",
+            size = 233554,
+            sha256 = "09b58d679853a534563a6ab043428f670a6e09731d445958b64cb9cd5216f5e7",
         },
         {
             name = "asteroids",
@@ -90,14 +90,14 @@ return {
         },
         {
             name = "recorder",
-            version = "1.0",
+            version = "1.1",
             title = { en = "Recorder", uk = "Диктофон" },
             desc = { en = "Voice recorder: WAV notes from the built-in microphone", uk = "Голосові нотатки з вбудованого мікрофона (WAV): записати, прослухати, перейменувати" },
             author = "nilka",
             requires = { "screen", "mic" },
-            file = "pkgs/recorder-1.0.zip",
-            size = 8968,
-            sha256 = "3f641892563fd7f6aef9c2f944f19bf4e378373005c5259068c2f2901e7fd839",
+            file = "pkgs/recorder-1.1.zip",
+            size = 8978,
+            sha256 = "676377aea5f9ee38b16541b3de9705cd51b3b1698a3b46219135b18f2645cb44",
         },
         {
             name = "theme-it",

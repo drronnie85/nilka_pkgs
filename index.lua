@@ -89,6 +89,17 @@ return {
             sha256 = "350518102965989c2ccf329e2ae7006cd659de1c0bedb4c30321346f891a90ee",
         },
         {
+            name = "nrf24",
+            version = "1.0",
+            title = { en = "2.4 GHz", uk = "2.4 ГГц" },
+            desc = { en = "2.4 GHz spectrum analyzer on an nRF24L01+ (extension module)", uk = "Аналізатор спектра 2.4 ГГц на nRF24L01+ (модуль розширення)" },
+            author = "nilka",
+            requires = { "ext" },
+            file = "pkgs/nrf24-1.0.zip",
+            size = 8006,
+            sha256 = "28ce60c4b79f02fed3d591a48a36efc17fcc35fae0a325afdaa338aeabfe3862",
+        },
+        {
             name = "recorder",
             version = "1.1",
             title = { en = "Recorder", uk = "Диктофон" },

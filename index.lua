@@ -101,14 +101,14 @@ return {
         },
         {
             name = "rf433",
-            version = "1.0",
+            version = "1.1",
             title = { en = "Remotes", uk = "Пульти" },
             desc = { en = "Record, replay and manage 433 MHz OOK remotes (CC1101 on the extension module)", uk = "Запис, відтворення й керування пультами 433 МГц (CC1101 на модулі розширення)" },
             author = "nilka",
             requires = { "ext" },
-            file = "pkgs/rf433-1.0.zip",
-            size = 10155,
-            sha256 = "5741a792a72410e7efb0f9446f8f5a6d480bcceb8a65a816a163e64176cc5340",
+            file = "pkgs/rf433-1.1.zip",
+            size = 12198,
+            sha256 = "b3b47619d7eb4b055d0236d41f264546a7c4aa42cb0f57afeba2a5fe8a16239f",
         },
         {
             name = "theme-it",

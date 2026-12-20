@@ -4,20 +4,21 @@
 -- @version 1.0
 -- @icon    icongen.png
 -- @requires screen ble
--- @config  rate number "Packets per second" default=20 min=2 max=50 help="Faster = more aggressive"
+-- @config  rate number "Packets per second" default=8 min=2 max=10 help="Нова адреса за пакет"
 --
 -- Генератор BLE-спаму — ТІЛЬКИ щоб перевіряти детектор. Передає рекламу сполучення (Apple-спливайка, AirPods, Fast
--- Pair, Swift Pair, Samsung), крутячи MAC-адресу на кожен пакет. УВАГА: справжні відбитки викликають спливайки на
--- айфонах/андроїдах поруч (і старі iOS могли вішати). Запускай біля власного телефона, не в людних місцях. Root.
+-- Pair, Swift Pair, Samsung), крутячи MAC-адресу на кожен пакет — саме це й ловить детектор. Реклама несполучна
+-- (NONCONN): на справжні телефони спливайки не викликає (патчені iOS/Android їх і так ігнорують). Для перевірки
+-- детектора потрібен другий пристрій nilka поруч.
 
 nilka.need_gui()
 
 local Spam = require("modules.spam")
 
-local BRANDS = {"apple_action", "apple_pair", "fastpair", "swiftpair", "samsung"}
+local BRANDS = {"apple_pair", "apple_action", "apple_notmine", "fastpair", "swiftpair", "samsung", "beacon"}
 local on = {}        -- вибрані бренди
 for _i, k in ipairs(BRANDS) do on[k] = true end
-local rate = math.max(2, math.min(50, math.floor(tonumber(config.rate) or 20)))
+local rate = math.max(2, math.min(10, math.floor(tonumber(config.rate) or 8)))
 local running = false
 
 local function selected()
@@ -29,7 +30,8 @@ end
 local function start()
   local p = Spam.payloads(selected())
   if #p == 0 then ui.notify(_("Pick at least one"), 2000, "error"); return end
-  if ui.require_admin(ble.advertise, p, 1 / rate) then running = true end
+  ble.advertise(p, 1 / rate)
+  running = true
 end
 
 local function stop()
@@ -53,7 +55,7 @@ end
 local r_state = m:add("bluetooth", _("Transmit"), _("off"), function(m, i)
   if running then stop() else start() end
 end)
-m:slider("bars", _("Rate"), {min = 2, max = 50, step = 2, value = rate, unit = "/s"}, function(m, i, v)
+m:slider("bars", _("Rate"), {min = 2, max = 10, step = 1, value = rate, unit = "/s"}, function(m, i, v)
   rate = v
   if running then start() end -- перезапустити з новою частотою
 end)
@@ -66,7 +68,7 @@ for _i, k in ipairs(BRANDS) do
   end)
 end
 m:separator()
-m:add("warning", _("Pops up phones nearby — test only"))
+m:add("warning", _("For testing the detector — needs a second nilka"))
 
 m.on_tick = function(m)
   m:set_value(r_state, ble.advertising() and _("ON") or _("off"))

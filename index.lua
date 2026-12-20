@@ -43,8 +43,8 @@ return {
             author = "nilka",
             requires = { "screen", "ble" },
             file = "pkgs/blespam-1.0.zip",
-            size = 14134,
-            sha256 = "c00c4ac90cb3a542bc8fd201efb7f6518a73aa6756b8f41f476c659930766a9e",
+            size = 14603,
+            sha256 = "8fcb841bf9b89736fa5b8c5cf643340121bf66f8ff08980c2f59702ac427fbd2",
         },
         {
             name = "cat",

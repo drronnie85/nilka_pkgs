@@ -29,11 +29,13 @@ return {
   ["Rate"] = "Частота",
   ["Fingerprints"] = "Відбитки",
   ["Pick at least one"] = "Виберіть хоча б один",
-  ["Pops up phones nearby — test only"] = "Спливає на телефонах поруч — лише тест",
-  -- бренди
-  ["Apple popup"] = "Apple-спливайка",
-  ["AirPods popup"] = "AirPods-спливайка",
-  ["Fast Pair"] = "Fast Pair",
-  ["Swift Pair"] = "Swift Pair",
-  ["Samsung"] = "Samsung",
+  ["For testing the detector — needs a second nilka"] = "Для перевірки детектора — потрібна друга nilka",
+  -- бренди (назви як у Bruce FW)
+  ["Apple pairing prompt"] = "Apple: запит сполучення",
+  ["Apple action modal"] = "Apple: модалка дії",
+  ["Apple not your device"] = "Apple: не ваш пристрій",
+  ["Android device alert"] = "Android: пристрій поруч",
+  ["Windows swift pair"] = "Windows Swift Pair",
+  ["Samsung BLE spam"] = "Samsung BLE",
+  ["BLE Beacon spam"] = "BLE-маячки (флуд)",
 }

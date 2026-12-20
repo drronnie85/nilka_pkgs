@@ -1,12 +1,13 @@
 -- @name GPS
 -- @icon /usr/apps/gps/icon.png
--- @desc GPS: green — accurate, yellow — rough position, blue — looking for satellites, grey — no receiver, red — error
+-- @desc GPS: green — accurate, yellow — rough position, blue — looking for satellites, red — error; hidden when no receiver
 -- @config count bool "Satellites" default=false help="Number of satellites next to the icon"
 local gps = dofile("/usr/lib/gps.lua") -- require("gps") знайшов би цей самий файл
 nilka.fps = 2
 
-local GREEN, YELLOW, BLUE, GREY, RED = 0x40D060, 0xFFC800, 0x3C8CFF, 0x606A74, 0xFF5050
-local COLORS = {no_fix = BLUE, no_data = GREY, no_link = GREY, no_pin = GREY}
+local GREEN, YELLOW, BLUE, RED = 0x40D060, 0xFFC800, 0x3C8CFF, 0xFF5050
+local COLORS = {no_fix = BLUE}
+local HIDDEN = {off = true, no_data = true, no_link = true, no_pin = true} -- приймача немає: віджет схований
 local ROUGH = 10 -- м: точність гірша — жовтий
 local phase = 0
 
@@ -50,11 +51,11 @@ function nilka.draw()
     phase = (phase + 1) % 3
     waves = phase
   end
-  local sign = table.concat({s == "off" and "" or s, c, waves, config.count and g.sats or ""}, " ")
+  local sign = table.concat({HIDDEN[s] and "" or s, c, waves, config.count and g.sats or ""}, " ")
   if sign == shown then return end
   shown = sign
   display.clear()
-  if s == "off" then return end
+  if HIDDEN[s] then return end -- нічого не намалювали — хост ховає віджет
   satellite(0, 0, c, waves)
   if config.count and (s == "fix" or s == "no_fix") then display.text(tostring(g.sats or 0), 20, 0, c, 14) end
 end

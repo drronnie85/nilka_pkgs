@@ -1,6 +1,6 @@
 return {
-    ["GPS: green — accurate, yellow — rough position, blue — looking for satellites, red — error; hidden when no receiver"] =
-        "GPS: зелений — точно, жовтий — приблизно, синій — шукає супутники, червоний — помилка; без приймача схований",
+    ["GPS: green — accurate fix, yellow — rough fix, blue — looking for satellites, grey — no data; hidden when the gps service is off"] =
+        "GPS: зелений — точна позиція, жовтий — приблизна, синій — шукає супутники, сірий — немає даних; сервіс gps вимкнено — схований",
     ["Satellites"] = "Супутники",
     ["Number of satellites next to the icon"] = "Кількість супутників біля значка",
 }

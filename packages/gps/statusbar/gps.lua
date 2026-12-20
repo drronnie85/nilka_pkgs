@@ -1,14 +1,18 @@
 -- @name GPS
 -- @icon /usr/apps/gps/icon.png
--- @desc GPS: green — accurate, yellow — rough position, blue — looking for satellites, red — error; hidden when no receiver
+-- @desc GPS: green — accurate fix, yellow — rough fix, blue — looking for satellites, grey — no data; hidden when the gps service is off
 -- @config count bool "Satellites" default=false help="Number of satellites next to the icon"
 local gps = dofile("/usr/lib/gps.lua") -- require("gps") знайшов би цей самий файл
 nilka.fps = 2
 
-local GREEN, YELLOW, BLUE, RED = 0x40D060, 0xFFC800, 0x3C8CFF, 0xFF5050
-local COLORS = {no_fix = BLUE}
-local HIDDEN = {off = true, no_data = true, no_link = true, no_pin = true} -- приймача немає: віджет схований
+local GREEN, YELLOW, BLUE, GREY = 0x40D060, 0xFFC800, 0x3C8CFF, 0x8A8F96
 local ROUGH = 10 -- м: точність гірша — жовтий
+
+-- Віджет видно, поки сервіс gps увімкнений (або ще працює): вимкнули — хост ховає віджет
+local function service_on()
+  local i = service.info(gps.SERVICE)
+  return i and (i.enabled or i.running) or false
+end
 local phase = 0
 
 -- Супутник 17 x 17: згладжені маски (рядки по 17 цифр, 0..f — непрозорість): корпус з панелями, дві хвилі до землі
@@ -42,20 +46,23 @@ end
 local shown -- що намальовано: полотно лишається між кадрами, тож без змін не малюємо
 
 function nilka.draw()
-  local g = gps.read()
+  local on = service_on()
+  local g = on and gps.read() or {state = "off"}
   local s = g.state
-  local c, waves = COLORS[s] or RED, 0
+  -- fix: точно — зелений, грубо — жовтий; шукає супутники — синій (хвилі біжать); решта (порт мовчить, модуль
+  -- не на зв'язку, пін не вибрано, помилка, сервіс ще не стартував) — сірий: даних немає
+  local c, waves = GREY, 0
   if s == "fix" then
     c, waves = (g.acc and g.acc <= ROUGH) and GREEN or YELLOW, 2
   elseif s == "no_fix" then
     phase = (phase + 1) % 3
-    waves = phase
+    c, waves = BLUE, phase
   end
-  local sign = table.concat({HIDDEN[s] and "" or s, c, waves, config.count and g.sats or ""}, " ")
+  local sign = table.concat({on and s or "", c, waves, config.count and g.sats or ""}, " ")
   if sign == shown then return end
   shown = sign
   display.clear()
-  if HIDDEN[s] then return end -- нічого не намалювали — хост ховає віджет
+  if not on then return end -- нічого не намалювали — хост ховає віджет
   satellite(0, 0, c, waves)
   if config.count and (s == "fix" or s == "no_fix") then display.text(tostring(g.sats or 0), 20, 0, c, 14) end
 end

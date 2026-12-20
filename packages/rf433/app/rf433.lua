@@ -1,20 +1,15 @@
 -- @name    Remotes
 -- @desc    433 MHz OOK remotes: record a signal, save it, replay and manage your keys (CC1101)
 -- @author  nilka
--- @version 1.1
+-- @version 2.0
 -- @icon    icon.png
 -- @requires ext
 -- @config  freq select "Frequency" default=433.92 options=433.92,315,434.42,868.35,915 unit=MHz help="Carrier of the remote"
 -- @config  repeats number "Send repeats" default=5 min=1 max=20 help="How many times a key is transmitted per press"
--- @config  cs pin "CC1101 CS" need=out help="Chip select. Hydra RF on the S3 cap module: EXT 12"
--- @config  gdo0 pin "CC1101 data (GDO0)" need=out help="Raw pulses in and out. Hydra RF: EXT 6"
--- @config  sck pin "SPI SCK" need=out help="Hydra RF: EXT 3"
--- @config  miso pin "SPI MISO" need=in help="Hydra RF: EXT 5"
--- @config  mosi pin "SPI MOSI" need=out help="Hydra RF: EXT 4"
 --
--- Запис і відтворення пультів 433 МГц через кеп Hydra RF (CC1101) на модулі розширення. Сирі імпульси — драйвер
--- cc1101 (/usr/lib). Головний екран — пульт: папки й ключі, тап по ключу одразу його передає. Запис, папки, порядок,
--- перейменування й видалення — окремий екран «Керування».
+-- Запис і відтворення пультів 433 МГц на CC1101 (кеп Hydra RF чи будь-які піни). Радіо — бібліотека cc1101 (пакет
+-- cc1101, /usr/lib): піни — в її налаштуваннях. Головний екран — пульт: папки й ключі, тап по ключу одразу його
+-- передає. Запис, папки, порядок, перейменування й видалення — окремий екран «Керування».
 
 nilka.need_gui() -- графічний: з оболонки — помилка
 
@@ -26,21 +21,11 @@ local MAX_EDGES = 118 -- стільки тривалостей модуль ві
 
 -- Радіо ----------------------------------------------------------------------------------------------------
 
--- Радіо з налаштувань (порожнє поле — типовий пін Hydra RF у драйвері)
-local function new_radio()
-  return CC1101.new{
-    sck = config.sck, miso = config.miso, mosi = config.mosi, cs = config.cs, gdo0 = config.gdo0,
-    mhz = tonumber(config.freq) or 433.92,
-  }
-end
-
--- Одне радіо на весь сеанс; відкривається при першій потребі (скидає й перевіряє чип)
+-- Одне радіо на весь сеанс; відкривається при першій потребі (скидає й перевіряє чип). Піни — з налаштувань cc1101.
 local rf, rf_ok
 local function radio()
   if rf_ok then return rf end
-  if not ext.available then ui.notify(_("No extension module"), 4000, "error") return end
-  if not ext.ready() then ui.notify(_("Module not connected"), 4000, "error") return end
-  rf = new_radio()
+  rf = CC1101.new{ mhz = tonumber(config.freq) or 433.92 }
   local ok, err = rf:begin()
   if not ok then
     ui.notify(err or _("CC1101 not found"), 5000, "error")
@@ -420,7 +405,11 @@ local function manage(folder, parent)
     if folder == root then
       m:add("settings", _("Radio settings"), function()
         ui.config()
-        close_radio() -- піни / частота могли змінитись — наступна передача відкриє заново
+        close_radio() -- частота могла змінитись — наступна передача відкриє заново
+      end)
+      m:add("charge", _("Pins (CC1101)"), function()
+        ui.config(CC1101.SETTINGS)
+        close_radio()
       end)
     else
       m:add("edit", _("Rename folder"), function()

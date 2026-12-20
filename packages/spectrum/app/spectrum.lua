@@ -1,20 +1,16 @@
--- @name    2.4 GHz
--- @desc    2.4 GHz band spectrum analyzer on an nRF24L01+ (extension module): see WiFi, BLE and other traffic
+-- @name    Spectrum
+-- @desc    2.4 GHz band spectrum analyzer on an nRF24L01+: see WiFi, BLE and other traffic
 -- @author  nilka
 -- @version 1.0
 -- @icon    icon.png
 -- @requires ext
 -- @config  dwell number "Dwell per channel" default=200 min=50 max=1000 unit=us help="Longer = more sensitive, slower sweep"
 -- @config  span number "Top channel" default=83 min=40 max=125 help="2.4 GHz ISM ends at ch 83 (2483 MHz); higher is rarely used"
--- @config  csn pin "nRF24 CSN" need=out help="SPI chip select. Hydra RF cap: EXT 2"
--- @config  ce pin "nRF24 CE" need=out help="RX/TX enable. Hydra RF cap: EXT 1"
--- @config  sck pin "SPI SCK" need=out help="EXT 3"
--- @config  miso pin "SPI MISO" need=in help="EXT 5"
--- @config  mosi pin "SPI MOSI" need=out help="EXT 4"
 --
--- Аналізатор спектра 2.4 ГГц на nRF24L01+ через модуль розширення. Чип по черзі слухає кожен канал (2400..2525 МГц)
--- і каже, чи була там потужність (RPD). Смуги — завантаженість; що вище й червоніше — то більше активності.
--- Енкодер — витримка на каналі (чутливість/швидкість), тап/A — пауза, «назад» — вихід.
+-- Аналізатор спектра 2.4 ГГц на nRF24L01+. Радіо — бібліотека nrf24 (пакет nrf24): піни — в її налаштуваннях.
+-- Чип по черзі слухає кожен канал (2400 + N МГц) і каже, чи була там потужність (RPD). Смуги — завантаженість;
+-- що вище й червоніше — то більше активності. Енкодер — витримка на каналі (чутливість/швидкість), тап/A — пауза
+-- (без чипа — налаштування пінів), «назад» — вихід.
 
 nilka.need_gui()
 nilka.capture_back = true   -- «назад» ловимо самі, щоб коректно закрити радіо
@@ -22,7 +18,7 @@ nilka.spin_gestures = false -- кожен крок енкодера одразу
 
 local NRF = require("nrf24")
 
-local rf = NRF.new{ csn = config.csn, ce = config.ce, sck = config.sck, miso = config.miso, mosi = config.mosi }
+local rf = NRF.new()
 local ok, err = rf:begin()
 
 local dwell = tonumber(config.dwell) or 200
@@ -69,7 +65,14 @@ end
 function nilka.update(dt)
   local s = controller.get_state()
   if s.back then rf:close() os.exit() end
-  if not ok then return end
+  if not ok then
+    if s.activate then -- чипа нема: налаштувати піни бібліотеки й спробувати ще раз
+      ui.config(NRF.SETTINGS)
+      rf = NRF.new()
+      ok, err = rf:begin()
+    end
+    return
+  end
   if s.activate then frozen = not frozen end
   if s.rotate and s.rotate ~= 0 then
     dwell = math.max(50, math.min(1000, dwell + s.rotate * 25))
@@ -85,7 +88,8 @@ function nilka.draw()
   if not ok then
     display.text("nRF24", W / 2, H / 2 - 48, 0xFF5555, 28, "center")
     display.text(err or _("Not found"), W / 2, H / 2 - 6, 0xC0C0C0, 14, "center")
-    display.text(_("Back to exit"), W / 2, H / 2 + 26, 0x707070, 14, "center")
+    display.text(_("A / tap: pins"), W / 2, H / 2 + 26, 0x8090A0, 14, "center")
+    display.text(_("Back to exit"), W / 2, H / 2 + 48, 0x707070, 14, "center")
     display.render()
     return
   end

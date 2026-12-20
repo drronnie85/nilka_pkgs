@@ -1,4 +1,4 @@
--- nrf24 — драйвер радіо nRF24L01(+) поверх модуля розширення nilka (ext: SPI + піни).
+-- nrf24 — драйвер радіо nRF24L01(+) поверх пінів ext (модуль розширення або власні піни плати: SPI + CE).
 -- Для аналізу спектра 2.4 ГГц: чип ставлять у прийом на кожному каналі й читають RPD (Received Power Detector,
 -- регістр 0x09) — він ловить потужність > ~-64 дБм. Пробігши 0..125 канал, маємо карту завантаженості діапазону
 -- (WiFi, BLE, миші/клавіатури, дрони). Передачі тут нема — лише слухаємо.
@@ -12,8 +12,10 @@
 -- На кепі Hydra RF (hardware/s3-cap-module) CC1101 і nRF24 сидять на спільній шині (SCK/MISO/MOSI = EXT 3/5/4),
 -- різняться лише вибором: nRF24 — CSN EXT 2, CE EXT 1; CC1101 — CS EXT 12, GDO0 EXT 6.
 --
+-- Піни — з налаштувань пакета nrf24 (Пакети -> nrf24 -> Налаштування, @config у /usr/apps/nrf24/nrf24.lua).
+--
 --   local NRF = require("nrf24")
---   local rf = NRF.new{ csn = "EXT 2", ce = "EXT 1" }
+--   local rf = NRF.new()                       -- піни з налаштувань; або NRF.new{ csn = "EXT 2", ce = "EXT 1" }
 --   assert(rf:begin())                         -- шина, перевірка чипа, режим прийому
 --   local bits = rf:scan_block(0, 7, 300)      -- RPD для каналів 0..7 (0/1), витримка 300 мкс
 --   rf:close()
@@ -42,12 +44,29 @@ local RF_CH = 0x05
 -- тож на канал лишається 17 байтів кроків: вибір+RF_CH, пауза, читання RPD. Межа 242 -> 14.
 nrf24.BLOCK = 14
 
--- Новий драйвер; opts перекриває DEFAULTS (порожні рядки й nil — типове)
+nrf24.SETTINGS = "/usr/apps/nrf24/nrf24.lua" -- скрипт, у чиєму @config живуть піни
+local PINS = {"sck", "miso", "mosi", "csn", "ce"}
+
+-- Піни з налаштувань пакета (поточного користувача); порожні — не задано
+function nrf24.settings()
+  local ok, c = pcall(sys.app_config, nrf24.SETTINGS)
+  local out = {}
+  if ok and type(c) == "table" then
+    for _i, k in ipairs(PINS) do
+      if c[k] and c[k] ~= "" then out[k] = c[k] end
+    end
+  end
+  return out
+end
+
+-- Новий драйвер: DEFAULTS <- налаштування пакета <- opts (порожні рядки й nil — пропустити)
 function nrf24.new(opts)
   local self = setmetatable({}, nrf24)
+  local s = nrf24.settings()
   opts = opts or {}
   for k, v in pairs(nrf24.DEFAULTS) do
     local o = opts[k]
+    if o == nil or o == "" then o = s[k] end
     self[k] = (o ~= nil and o ~= "") and o or v
   end
   return self
@@ -99,6 +118,20 @@ end
 
 -- Відкрити шину, перевірити чип, налаштувати «сирий» прийом. -> true | nil, помилка
 function nrf24:begin()
+  if not ext.available then
+    self.err = "no pins: no extension module or board pins"
+    return nil, self.err
+  end
+  for _i, k in ipairs(PINS) do
+    if not ext.pin(self[k]) then
+      self.err = "unknown pin " .. k .. ": " .. tostring(self[k])
+      return nil, self.err
+    end
+  end
+  if not ext.ready(self.csn) then -- пін модуля, а модуль не на зв'язку (пін плати — завжди готовий)
+    self.err = "extension module offline"
+    return nil, self.err
+  end
   ext.mode(self.csn, "out", 1) -- CSN угору до першого обміну
   ext.mode(self.ce, "out", 0)  -- CE внизу — приймач вимкнено
   self.bus = ext.spi_begin(self.sck, self.miso, self.mosi, self.hz)

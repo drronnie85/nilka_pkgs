@@ -1,11 +1,13 @@
--- cc1101 — драйвер радіочипа CC1101 поверх модуля розширення nilka (ext: SPI + імпульси).
+-- cc1101 — драйвер радіочипа CC1101 поверх пінів ext (модуль розширення або власні піни плати: SPI + імпульси).
 -- Асинхронний OOK: сирі імпульси приймаються й передаються через GDO0 — їх точно, до мікросекунди, міряє й
 -- відтворює сам модуль (RMT), бо через радіо такі таймінги не передати. Регістри й команди — по SPI.
 --
--- Піни налаштовуються; типові — кеп Hydra RF у гнізді S3-cap-модуля (hardware/s3-cap-module).
+-- Піни — з налаштувань пакета cc1101 (Пакети -> cc1101 -> Налаштування, тобто @config у /usr/apps/cc1101/cc1101.lua);
+-- типові — кеп Hydra RF у гнізді S3-cap-модуля (hardware/s3-cap-module). Будь-який пін ext: модуля ("EXT 4") чи
+-- самої плати ("P3" на Лілці) — API однаковий.
 --
 --   local CC1101 = require("cc1101")
---   local rf = CC1101.new()                       -- або CC1101.new{cs = "EXT 12", gdo0 = "EXT 6", mhz = 433.92}
+--   local rf = CC1101.new()                       -- піни з налаштувань; або CC1101.new{cs = "EXT 12", mhz = 433.92}
 --   assert(rf:begin())                            -- шина, скидання, перевірка чипа, базова OOK-конфігурація
 --   rf:receive()                                  -- режим прийому
 --   local durs, first = rf:capture{timeout = 5000} -- тривалості (мкс) і рівень першої
@@ -47,12 +49,29 @@ local BASE = {
   {0x2C, 0x81}, {0x2D, 0x35}, {0x2E, 0x09}, -- TEST2/1/0
 }
 
--- Новий драйвер; opts перекриває DEFAULTS (порожні рядки й nil — типове)
+cc1101.SETTINGS = "/usr/apps/cc1101/cc1101.lua" -- скрипт, у чиєму @config живуть піни
+local PINS = {"sck", "miso", "mosi", "cs", "gdo0"}
+
+-- Піни з налаштувань пакета (поточного користувача); порожні — не задано
+function cc1101.settings()
+  local ok, c = pcall(sys.app_config, cc1101.SETTINGS)
+  local out = {}
+  if ok and type(c) == "table" then
+    for _i, k in ipairs(PINS) do
+      if c[k] and c[k] ~= "" then out[k] = c[k] end
+    end
+  end
+  return out
+end
+
+-- Новий драйвер: DEFAULTS <- налаштування пакета <- opts (порожні рядки й nil — пропустити)
 function cc1101.new(opts)
   local self = setmetatable({}, cc1101)
+  local s = cc1101.settings()
   opts = opts or {}
   for k, v in pairs(cc1101.DEFAULTS) do
     local o = opts[k]
+    if o == nil or o == "" then o = s[k] end
     self[k] = (o ~= nil and o ~= "") and o or v
   end
   return self
@@ -136,6 +155,20 @@ end
 
 -- Відкрити шину, скинути чип, перевірити, що це CC1101, і налаштувати OOK. -> true | nil, помилка
 function cc1101:begin()
+  if not ext.available then
+    self.err = "no pins: no extension module or board pins"
+    return nil, self.err
+  end
+  for _i, k in ipairs(PINS) do
+    if not ext.pin(self[k]) then
+      self.err = "unknown pin " .. k .. ": " .. tostring(self[k])
+      return nil, self.err
+    end
+  end
+  if not ext.ready(self.cs) then -- пін модуля, а модуль не на зв'язку (пін плати — завжди готовий)
+    self.err = "extension module offline"
+    return nil, self.err
+  end
   ext.mode(self.cs, "out", 1) -- CS угору до першого обміну: інакше чип слухав би шину
   self.bus = ext.spi_begin(self.sck, self.miso, self.mosi, self.hz)
   if not self.bus then

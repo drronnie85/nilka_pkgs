@@ -36,6 +36,17 @@ return {
             sha256 = "bb173af615e05ae3aea4698458957c59a5080dbfa8689ec9d4354c7aa7d6ba97",
         },
         {
+            name = "blespam",
+            version = "1.0",
+            title = { en = "BLE Spam Detector", uk = "Детектор BLE-спаму" },
+            desc = { en = "Detects BLE pairing-popup spam (Sour Apple, Fast Pair, Swift Pair, Samsung); includes a test generator", uk = "Виявляє спам BLE-спливайок сполучення (Sour Apple, Fast Pair, Swift Pair, Samsung); є тестовий генератор" },
+            author = "nilka",
+            requires = { "screen", "ble" },
+            file = "pkgs/blespam-1.0.zip",
+            size = 14134,
+            sha256 = "c00c4ac90cb3a542bc8fd201efb7f6518a73aa6756b8f41f476c659930766a9e",
+        },
+        {
             name = "cat",
             version = "1.4",
             title = { en = "Drummer Cat", uk = "Кіт-барабанщик" },

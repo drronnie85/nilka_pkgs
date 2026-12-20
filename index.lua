@@ -25,6 +25,17 @@ return {
             sha256 = "52503472686672ee89507c3df84842110964052e1557f9ea2a5233b0fc846259",
         },
         {
+            name = "blescan",
+            version = "1.0",
+            title = { en = "BLE Scanner", uk = "BLE-сканер" },
+            desc = { en = "Bluetooth LE devices around you and a tracker detector (AirTag, SmartTag, Tile, Chipolo, Google Find Hub)", uk = "Bluetooth LE-пристрої навколо й детектор трекерів (AirTag, SmartTag, Tile, Chipolo, Google Find Hub)" },
+            author = "nilka",
+            requires = { "screen", "ble" },
+            file = "pkgs/blescan-1.0.zip",
+            size = 12243,
+            sha256 = "bb173af615e05ae3aea4698458957c59a5080dbfa8689ec9d4354c7aa7d6ba97",
+        },
+        {
             name = "cat",
             version = "1.4",
             title = { en = "Drummer Cat", uk = "Кіт-барабанщик" },

@@ -1,19 +1,19 @@
 -- @name    BLE Spam Detector
 -- @desc    Warns when someone floods pairing popups nearby (Sour Apple, Fast Pair, Swift Pair, Samsung)
 -- @author  nilka
--- @version 1.0
+-- @version 2.0
 -- @icon    icon.png
 -- @requires screen ble
 -- @config  distinct number "Alarm after N addresses" default=5 min=2 max=30 help="Spam rotates its MAC: this many different addresses with one pairing fingerprint in a few seconds = spam"
 --
 -- Детектор BLE-спаму. Спам сполучення крутить MAC-адресу на кожен пакет, тож багато різних адрес з тим самим відбитком
--- (Apple-спливайка, AirPods, Fast Pair, Swift Pair, Samsung) за кілька секунд — тривога. Для перевірки є генератор
--- (застосунок «BLE Spam Gen») — ганяти його на другому пристрої.
+-- (Apple-спливайка, AirPods, Fast Pair, Swift Pair, Samsung, iBeacon) за кілька секунд — тривога. Для перевірки є
+-- генератор (застосунок «BLE Spam Gen») — ганяти його на другому пристрої.
 
 nilka.need_gui()
 
-local Adv = require("modules.adv")
-local Spam = require("modules.spam")
+local Adv = require("ble.adv")
+local Spam = require("ble.spam")
 
 local WINDOW_S = 8
 local THRESH = math.max(2, math.floor(tonumber(config.distinct) or 5))

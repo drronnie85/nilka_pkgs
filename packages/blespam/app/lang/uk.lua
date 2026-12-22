@@ -1,4 +1,4 @@
--- Українська для BLE Spam Detector / Gen
+-- Українська для BLE Spam Detector
 return {
   ["BLE Spam Detector"] = "Детектор BLE-спаму",
   ["Warns when someone floods pairing popups nearby (Sour Apple, Fast Pair, Swift Pair, Samsung)"] =
@@ -17,19 +17,6 @@ return {
   ["Turn on Bluetooth LE?"] = "Увімкнути Bluetooth LE?",
   ["The device restarts. Bluetooth LE takes about 30 KB of RAM."] =
     "Пристрій перезапуститься. Bluetooth LE займає близько 30 КБ RAM.",
-  -- генератор
-  ["BLE Spam Gen"] = "Генератор BLE-спаму",
-  ["Test transmitter for the spam detector: broadcasts pairing-popup adverts with a rotating MAC"] =
-    "Тестовий передавач для детектора спаму: шле рекламу спливайок, крутячи MAC",
-  ["Packets per second"] = "Пакетів за секунду",
-  ["Faster = more aggressive"] = "Більше = агресивніше",
-  ["Transmit"] = "Передавати",
-  ["off"] = "вимк",
-  ["ON"] = "УВІМК",
-  ["Rate"] = "Частота",
-  ["Fingerprints"] = "Відбитки",
-  ["Pick at least one"] = "Виберіть хоча б один",
-  ["For testing the detector — needs a second nilka"] = "Для перевірки детектора — потрібна друга nilka",
   -- бренди (назви як у Bruce FW)
   ["Apple pairing prompt"] = "Apple: запит сполучення",
   ["Apple action modal"] = "Apple: модалка дії",

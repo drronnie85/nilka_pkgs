@@ -7,7 +7,7 @@ end
 
 return {
     name = "rf433",
-    version = "2.0",
+    version = "2.1",
     title = { en = "Remotes", uk = "Пульти" },
     desc = { en = "Record, replay and manage 433 MHz OOK remotes (CC1101)",
              uk = "Запис, відтворення й керування пультами 433 МГц (CC1101)" },
@@ -15,6 +15,7 @@ return {
     depends = { "cc1101>=1.0" },
     author = "nilka",
     main = "rf433.lua",
+    folder = "Radio", -- тека на робочому столі
     install = files,
     upgrade = files,
 }

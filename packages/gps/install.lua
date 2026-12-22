@@ -1,5 +1,5 @@
 -- Пакет nilka: GPS. Сервіс gps читає приймач (app/ -> /usr/apps/gps), lib/gps.lua -> /usr/lib — require("gps") для всіх
--- програм, statusbar/gps.lua — віджет (сам стає праворуч, перед значком модуля розширення).
+-- програм, app/applet.lua — віджет статусбару gps (сам стає праворуч, перед значком модуля розширення).
 local function place_widget(on)
     if not statusbar or not statusbar.layout then return end -- плата без екрана
     local l = statusbar.layout()
@@ -24,7 +24,7 @@ end
 local function files(pkg)
     assert(pkg.copy("app"))
     assert(pkg.copy("lib", pkg.dirs().lib))
-    assert(pkg.copy("statusbar", pkg.dirs().statusbar))
+    assert(pkg.applet("applet.lua", "gps"))
     assert(pkg.desktop("gps.lua"))
     assert(pkg.service("gps", "gps.lua", { args = "--service", restart = "always", user = "nilka",
         desc = "GPS receiver" }))
@@ -32,13 +32,14 @@ end
 
 return {
     name = "gps",
-    version = "1.3",
+    version = "1.5",
     title = { en = "GPS", uk = "GPS" },
     desc = { en = "GPS receiver (NMEA, UBX): service with data for all apps, status bar widget",
              uk = "GPS-приймач (NMEA, UBX): сервіс з даними для всіх застосунків, віджет статусбару" },
     requires = { "ext" },
     author = "nilka",
     main = "gps.lua",
+    folder = "Tools", -- тека на робочому столі
     install = function(pkg)
         files(pkg)
         place_widget(true)

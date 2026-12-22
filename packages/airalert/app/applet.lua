@@ -1,6 +1,7 @@
 -- @name Air alert
 -- @icon bell
 -- @desc Air raid alert: red missile or yellow plane; no alert — nothing
+-- @type applet
 nilka.fps = 0.5
 
 local icons = dofile("/usr/lib/airalert_icons.lua")

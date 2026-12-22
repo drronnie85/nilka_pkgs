@@ -1,10 +1,10 @@
 -- @name    Lua Commander
 -- @desc    Two-panel file manager for the console (telnet / USB-COM), like mc
 -- @author  nilka
--- @version 1.5
+-- @version 1.8
 -- @icon    directory
 
--- Запуск з консолі: `lc [DIR [DIR2]]` (вбудована /rom/bin — у PATH); ліва панель — поточна папка або DIR.
+-- Запуск з консолі: `lc [DIR [DIR2]]` (вбудована /rom/bin — у PATH); обидві панелі — поточна папка (або DIR, DIR2).
 -- Клавіші: ↑↓ PgUp PgDn Home End — рух, Enter — увійти / переглянути, Backspace — вгору, Tab — інша панель,
 -- Space / Insert — позначити, F3/3 — перегляд, F5/5 — копіювати, F6/6 — перемістити/перейменувати,
 -- F7/7 — нова папка, F8/8/Delete — видалити, ^R — оновити, = — інша панель тут же, F10/0/q — вихід.
@@ -179,14 +179,13 @@ local function newPanel(path)
     return { path = path, items = {}, cur = 1, top = 1, marked = {} }
 end
 
--- Ліва панель — поточна папка оболонки (або папка з аргументу: lc DIR [DIR2]), права — /home чи корінь
-local home = fs.is_dir("/home") and "/home" or "/"
+-- Обидві панелі — поточна папка оболонки (або папки з аргументів: lc DIR [DIR2]; одна DIR — обидві там)
 local function startDir(a, def)
     local p = a and fs.path(a) or def
     return fs.is_dir(p) and p or def
 end
-local here = fs.cwd()
-local panels = { newPanel(startDir(arg[1], here)), newPanel(startDir(arg[2], here ~= home and home or "/")) }
+local here = startDir(arg[1], fs.cwd())
+local panels = { newPanel(here), newPanel(startDir(arg[2], here)) }
 local active = 1
 local status, statusErr = "", false
 

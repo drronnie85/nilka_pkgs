@@ -1,6 +1,7 @@
 -- @name GPS
 -- @icon /usr/apps/gps/icon.png
 -- @desc GPS: green — accurate fix, yellow — rough fix, blue — looking for satellites, grey — no data; hidden when the gps service is off
+-- @type applet
 -- @config count bool "Satellites" default=false help="Number of satellites next to the icon"
 local gps = dofile("/usr/lib/gps.lua") -- require("gps") знайшов би цей самий файл
 nilka.fps = 2

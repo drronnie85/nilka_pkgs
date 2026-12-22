@@ -1,12 +1,12 @@
 -- @name    Lua Commander
 -- @desc    Two-panel file manager for the console (telnet / USB-COM), like mc
 -- @author  nilka
--- @version 1.8
+-- @version 1.9
 -- @icon    directory
 
 -- Запуск з консолі: `lc [DIR [DIR2]]` (вбудована /rom/bin — у PATH); обидві панелі — поточна папка (або DIR, DIR2).
 -- Клавіші: ↑↓ PgUp PgDn Home End — рух, Enter — увійти / переглянути, Backspace — вгору, Tab — інша панель,
--- Space / Insert — позначити, F3/3 — перегляд, F5/5 — копіювати, F6/6 — перемістити/перейменувати,
+-- Space / Insert — позначити, F3/3 — перегляд, F5/5 — копіювати, F6/6 — перемістити, Shift+F6/^ — перейменувати на місці,
 -- F7/7 — нова папка, F8/8/Delete — видалити, ^R — оновити, = — інша панель тут же, F10/0/q — вихід.
 
 if not term.available then
@@ -337,43 +337,84 @@ end
 
 -- ------------------------------------------------------------ діалоги в рядку статусу
 
--- Рядок з початковим значенням: Enter — текст, Esc — nil
+-- Рядок з початковим значенням: Enter — текст, Esc — nil; ← → Home End Delete — правка будь-де
 local function input(prompt, value)
-    value = value or ""
+    local left, right = value or "", "" -- до курсора і після
+    local function chop(s) -- s без останнього символу, сам символ
+        local n = ulen(s)
+        if n == 0 then return s, "" end
+        local at = utf8.offset(s, n) or #s
+        return s:sub(1, at - 1), s:sub(at)
+    end
+    local function behead(s) -- перший символ, решта
+        if s == "" then return "", "" end
+        local at = utf8.offset(s, 2) or #s + 1
+        return s:sub(1, at - 1), s:sub(at)
+    end
     term.cursor(true)
     while true do
+        local width = math.max(8, COLS - ulen(prompt) - 2)
+        local seen = left -- довге — видно місце біля курсора
+        local over = ulen(seen) - (width - 1)
+        if over > 0 then seen = seen:sub(utf8.offset(seen, over + 1)) end
+        local tail = right
+        local room = width - ulen(seen)
+        if ulen(tail) > room then tail = tail:sub(1, utf8.offset(tail, room + 1) - 1) end
         term.move(1, ROWS - 1)
         term.color("black", "bright_white")
         term.write(prompt)
         term.reset()
-        term.write(" " .. value)
+        term.write(" " .. seen .. tail)
         term.clear_line()
+        term.move(ulen(prompt) + 2 + ulen(seen), ROWS - 1)
         local k = term.getkey()
         if k == "enter" then
             term.cursor(false)
-            return value
+            return left .. right
         elseif k == "esc" or k == "ctrl+c" or k == nil then
             term.cursor(false)
             return nil
-        elseif k == "backspace" then
-            local n = ulen(value)
-            if n > 0 then value = string.sub(value, 1, (utf8.offset(value, n) or #value) - 1) end
-        elseif k == "ctrl+u" then
-            value = ""
+        elseif k == "left" then
+            local c
+            left, c = chop(left)
+            right = c .. right
+        elseif k == "right" then
+            local c
+            c, right = behead(right)
+            left = left .. c
+        elseif k == "home" or k == "ctrl+a" then left, right = "", left .. right
+        elseif k == "end" or k == "ctrl+e" then left, right = left .. right, ""
+        elseif k == "backspace" then left = chop(left)
+        elseif k == "delete" then
+            local _c
+            _c, right = behead(right)
+        elseif k == "ctrl+u" then left, right = "", ""
         elseif ulen(k) == 1 then
-            value = value .. k
+            left = left .. k
         end
     end
 end
 
-local function confirm(question)
+-- Питання: лише відповідь літерою (і в українській розкладці: н = y, т = n, ф = a), решта клавіш — чекаємо далі.
+-- Esc — "n"; all — чи є відповідь "a" (усі)
+local ANSWERS = { y = "y", ["н"] = "y", ["Н"] = "y", n = "n", ["т"] = "n", ["Т"] = "n", a = "a", ["ф"] = "a", ["Ф"] = "a",
+    esc = "n", ["ctrl+c"] = "n" }
+local function answer(question, all)
     term.move(1, ROWS - 1)
     term.color("black", "bright_yellow")
-    term.write(question .. " (y/n)")
+    term.write(question)
     term.reset()
     term.clear_line()
-    local k = term.getkey()
-    return k == "y" or k == "Y" or k == "н" or k == "Н" or k == "enter"
+    while true do
+        local k = term.getkey()
+        if k == nil then return "n" end
+        local a = ANSWERS[k] or ANSWERS[k:lower()]
+        if a and (a ~= "a" or all) then return a end
+    end
+end
+
+local function confirm(question)
+    return answer(question .. " (y/n)") == "y"
 end
 
 local function say(text, err)
@@ -466,12 +507,7 @@ local function transfer(move)
         end
         if dst ~= src then
             if fs.exists(dst) and not all then
-                term.move(1, ROWS - 1)
-                term.color("black", "bright_yellow")
-                term.write(_("%s already exists. Replace? (y/n/a — all)", base(dst)))
-                term.reset()
-                term.clear_line()
-                local k = term.getkey()
+                local k = answer(_("%s already exists. Replace? (y/n/a — all)", base(dst)), true)
                 if k == "a" then
                     all = true
                 elseif k ~= "y" then
@@ -502,6 +538,36 @@ local function transfer(move)
     local keep = current(p) and current(p).name
     reload(p, keep)
     if other.path ~= p.path then reload(other, current(other) and current(other).name) end
+end
+
+-- Нове ім'я пункту під курсором, у тій самій папці
+local function rename()
+    local p, o = panels[active], panels[3 - active]
+    local it = current(p)
+    if not it or it.up then
+        say(_("Nothing selected (cursor on «..»)"), true)
+        return
+    end
+    local name = input(_("Rename %s to:", it.name), it.name)
+    if not name or name == "" or name == it.name then say("") return end
+    if name:find("/", 1, true) or name == "." or name == ".." then
+        say(_("Invalid name: %s", name), true)
+        return
+    end
+    local dst = join(p.path, name)
+    -- FAT не розрізняє регістр: «a» -> «A» — той самий файл, а не зайняте ім'я
+    if fs.exists(dst) and name:lower() ~= it.name:lower() then
+        say(_("%s already exists", name), true)
+        return
+    end
+    if not fs.rename(join(p.path, it.name), dst) then
+        say(_("Can't rename %s", it.name), true)
+        return
+    end
+    p.marked[it.name] = nil
+    say(_("Renamed: %s", name))
+    reload(p, name)
+    if o.path == p.path then reload(o, current(o) and current(o).name) end
 end
 
 local function mkdir()
@@ -624,10 +690,12 @@ local function help()
         { "Tab", _("other panel") },
         { "Space, Insert", _("mark (several — for copy / move / delete)") },
         { "+ / -", _("mark all / unmark") },
+        { "^A", _("mark all (again — unmark)") },
         { "F3, 3", _("view file") },
         { "F4, 4", _("edit file ($EDITOR or nano)") },
         { "F5, 5", _("copy to the other panel (path can be changed)") },
         { "F6, 6", _("move / rename") },
+        { "Shift+F6, ^", _("rename in place") },
         { "F7, 7", _("new folder") },
         { "F8, 8, Delete", _("delete (with confirmation)") },
         { "=", _("other panel — same folder") },
@@ -697,6 +765,15 @@ while true do
         end
     elseif k == "-" then
         p.marked = {}
+    elseif k == "ctrl+a" then -- усе; уже позначено все — зняти
+        local all = true
+        for _i, it in ipairs(p.items) do
+            if not it.up and not p.marked[it.name] then
+                p.marked[it.name] = true
+                all = false
+            end
+        end
+        if all then p.marked = {} end
     elseif k == "f1" or k == "1" then help()
     elseif k == "f3" or k == "3" then
         local it = current(p)
@@ -711,6 +788,7 @@ while true do
         end
     elseif k == "f5" or k == "5" then transfer(false)
     elseif k == "f6" or k == "6" then transfer(true)
+    elseif k == "shift+f6" or k == "^" then rename()
     elseif k == "f7" or k == "7" then mkdir()
     elseif k == "f8" or k == "8" or k == "delete" then delete()
     elseif k == "=" then

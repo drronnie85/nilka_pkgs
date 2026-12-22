@@ -32,14 +32,13 @@ end
 
 return {
     name = "gps",
-    version = "1.5",
+    version = "1.6",
     title = { en = "GPS", uk = "GPS" },
     desc = { en = "GPS receiver (NMEA, UBX): service with data for all apps, status bar widget",
              uk = "GPS-приймач (NMEA, UBX): сервіс з даними для всіх застосунків, віджет статусбару" },
     requires = { "ext" },
     author = "nilka",
     main = "gps.lua",
-    folder = "Tools", -- тека на робочому столі
     install = function(pkg)
         files(pkg)
         place_widget(true)

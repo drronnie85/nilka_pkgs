@@ -1,5 +1,6 @@
 -- Українська для GPS
 return {
+    ["GPS coordinates"] = "Координати GPS",
     ["Read the GPS receiver"] = "Читати GPS-приймач",
     ["GPS receiver: state and connection settings for all apps"] = "GPS-приймач: стан і підключення для всіх застосунків",
     ["Baud rate"] = "Швидкість",

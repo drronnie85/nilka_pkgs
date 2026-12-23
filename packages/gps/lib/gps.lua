@@ -15,7 +15,7 @@
 -- good / bad (повідомлень прийнято / зіпсовано), error. Точка лишається й після втрати сигналу — дивіться age чи state.
 -- state: "fix", "no_fix" (супутників мало), "no_data" (порт мовчить), "garbage" (дані є, та не розібрати: швидкість?),
 -- "no_link" (модуль не на зв'язку), "no_pin" (пін RX не вибрано), "error", "off" (сервіс не працює), "denied" (застосунку
--- не дозволили місце: у його маніфесті має бути -- @permission location "навіщо").
+-- не дали дозвіл gps: у його маніфесті має бути -- @permission gps "навіщо").
 local M = {}
 
 M.SERVICE = "gps"
@@ -47,7 +47,7 @@ function M.read()
   local now = sys.millis()
   if not cached or now - cached_at >= M.CACHE_MS then
     local i = service.info(M.SERVICE)
-    -- без дозволу застосунку «місце» (-- @permission location) сервіс видно, а координат немає
+    -- без дозволу gps (-- @permission gps) сервіс видно, а координат немає
     cached = i and i.denied and {state = "denied"} or i and i.running and M.parse(i.status) or {state = "off"}
     cached_at = now
   end

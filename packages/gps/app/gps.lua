@@ -5,7 +5,7 @@
 -- @icon icon.png
 -- @requires ext
 -- @permission pins "Read the GPS receiver"
--- @provides location
+-- @provides gps "GPS coordinates" icon=gps
 -- @config rx pin "RX" need=in help="Our pin wired to the receiver TX"
 -- @config tx pin "TX" need=out help="Our pin wired to the receiver RX. Only needed to switch the protocol"
 -- @config baud select "Baud rate" default=auto options=auto,4800,9600,19200,38400,57600,115200 help="Auto: tries the usual rates until the data makes sense"

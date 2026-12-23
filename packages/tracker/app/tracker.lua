@@ -6,7 +6,7 @@
 -- @config  tiles text "Tile server" default=https://a.tile.openstreetmap.org/%s.png help="Tile URL; %s is z/x/y"
 -- @requires screen wifi
 -- @permission net "Download the map"
--- @permission location "Show where you are on the map"
+-- @permission gps "Show where you are on the map"
 nilka.need_gui() -- графічний: з оболонки — помилка
 --[[
 

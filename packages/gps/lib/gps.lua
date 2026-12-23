@@ -14,7 +14,7 @@
 -- (лише коли є сигнал: до того годинник приймача бреше), proto ("nmea" | "ubx"), baud, source ("board" | "module"),
 -- good / bad (повідомлень прийнято / зіпсовано), error. Точка лишається й після втрати сигналу — дивіться age чи state.
 -- state: "fix", "no_fix" (супутників мало), "no_data" (порт мовчить), "garbage" (дані є, та не розібрати: швидкість?),
--- "no_link" (модуль не на зв'язку), "no_pin" (пін RX не вибрано), "error", "off" (сервіс не працює), "denied" (застосунку
+-- "no_link" (модуль не на зв'язку), "no_pin" (пін RX не вибрано), "no_perm" (сервісу не дали дозвіл pins), "error", "off" (сервіс не працює), "denied" (застосунку
 -- не дали дозвіл gps: у його маніфесті має бути -- @permission gps "навіщо").
 local M = {}
 
@@ -68,9 +68,9 @@ end
 
 local TEXT = {
   en = {fix = "Fix", no_fix = "No signal", no_data = "No data", garbage = "Unreadable data", no_link = "Module offline",
-    no_pin = "RX pin is not set", error = "Error", off = "Service is off", denied = "No permission"},
+    no_pin = "RX pin is not set", no_perm = "Pins not allowed", error = "Error", off = "Service is off", denied = "No permission"},
   uk = {fix = "Є сигнал", no_fix = "Немає сигналу", no_data = "Немає даних", garbage = "Дані нечитні",
-    no_link = "Модуль не на зв'язку", no_pin = "Виберіть пін RX", error = "Помилка",
+    no_link = "Модуль не на зв'язку", no_pin = "Виберіть пін RX", no_perm = "Піни не дозволено", error = "Помилка",
     off = "Сервіс вимкнено", denied = "Немає дозволу"},
 }
 

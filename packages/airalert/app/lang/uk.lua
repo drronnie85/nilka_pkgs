@@ -4,6 +4,10 @@ return {
     ["Air alert"] = "Тривога",
     ["Air raid alerts in Ukraine: voice messages for the chosen region (siren.pp.ua)"] =
         "Повітряна тривога: голосові повідомлення для вибраної області (siren.pp.ua)",
+    ["Network not allowed"] = "Мережу не дозволено",
+    ["Settings / Apps / Permissions"] = "Параметри / Застосунки / Дозволи",
+    ["The service needs a saved answer: open the app again and tick Remember"] =
+        "Сервісу потрібна збережена відповідь: відкрийте застосунок знову й поставте «Запам'ятати»",
     ["Volume"] = "Гучність",
     ["Quiet from"] = "Тиша від",
     ["Quiet to"] = "Тиша до",

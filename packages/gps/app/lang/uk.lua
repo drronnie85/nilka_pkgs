@@ -3,6 +3,10 @@ return {
     ["GPS coordinates"] = "Координати GPS",
     ["Read the GPS receiver"] = "Читати GPS-приймач",
     ["GPS receiver: state and connection settings for all apps"] = "GPS-приймач: стан і підключення для всіх застосунків",
+    ["Pins not allowed"] = "Піни не дозволено",
+    ["Settings / Apps / Permissions"] = "Параметри / Застосунки / Дозволи",
+    ["The service needs a saved answer: open the app again and tick Remember"] =
+        "Сервісу потрібна збережена відповідь: відкрийте застосунок знову й поставте «Запам'ятати»",
     ["Baud rate"] = "Швидкість",
     ["Auto: tries the usual rates until the data makes sense"] = "Авто — перебирає звичні швидкості, поки дані не стануть читними",
     ["Protocol"] = "Протокол",

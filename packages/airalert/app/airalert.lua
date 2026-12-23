@@ -13,7 +13,7 @@
 -- Один скрипт — і застосунок (без аргументів), і сервіс (--service [BASE]; BASE — інший сервер, для перевірки).
 -- Сервіс раз на 10 с питає siren.pp.ua, грає sounds/{red,yellow,off}.mp3 і показує тривогу на весь екран (alert.lua).
 -- Його стан — рядок service.set_status "LEVEL | регіон | райони | від | станом на" (LEVEL: red yellow clear; wait —
--- відповіді ще не було; setup — регіон не вибрано) — з нього читають застосунок і віджет. Немає зв'язку — лишається
+-- відповіді ще не було; setup — регіон не вибрано; denied — немає дозволу на мережу) — з нього читають застосунок і віджет. Немає зв'язку — лишається
 -- останній відомий стан, а «станом на» — час останньої відповіді (інакше порожнє).
 --
 -- Рівень на сервері: червоний — ракети або масовані дрони, жовтий — дрони. Самого типу цілі siren.pp.ua не дає.
@@ -27,7 +27,7 @@ local SERVICE = "airalert"
 local STALE = 60000 -- мс без відповіді, після яких застосунок показує «станом на»
 
 local LEVEL_TEXT = {red = _("Red alert"), yellow = _("Yellow alert"), clear = _("No alert"), wait = "...",
-  setup = _("Choose a region")}
+  setup = _("Choose a region"), denied = _("Network not allowed")}
 local NOTIFY = {red = _("Red air alert"), yellow = _("Yellow air alert")}
 
 -- Екран тривоги — окремий скрипт (повноекранне полотно на 5 с), щоб сервіс ніколи не чекав на нього
@@ -136,6 +136,10 @@ local function serve(base)
     end
     if not region then
       status("setup")
+    elseif nilka.permission("net") ~= "granted" then
+      if not failed then fetch(base .. "/" .. region.path) end -- система раз скаже користувачеві, де дозволити
+      failed = true
+      status("denied", region)
     else
       local body, err = fetch(base .. "/" .. region.path)
       if service.stopping() then break end
@@ -244,6 +248,29 @@ end
 
 local ABOUT = _("Data: siren.pp.ua (Ukraine Alarm). Red: missiles or a mass drone attack. Yellow: drones. The server does not tell the exact type.\n\nFor a whole region the alert starts with its first district and ends with the last one.\n\nNot an official warning system: the data may be late. Do not rely on it alone.")
 
+-- Сервіс працює у фоні й сам не питає: питаємо тут. Йому діє лише збережена відповідь («Запам'ятати»)
+local function allow()
+  if nilka.request("net") then return true end
+  if nilka.permission("net") == "denied" then
+    ui.notify(_("Network not allowed") .. "\n" .. _("Settings / Apps / Permissions"), 5000, "error")
+  end
+  return false
+end
+
+-- Тут дозволили, а сервіс досі без дозволу — відповідь не зберегли; удруге за цей запуск система не спитає
+local lost_at, hinted
+local function check_saved()
+  if read_status() ~= "denied" or nilka.permission("net") ~= "granted" then
+    lost_at = nil
+    return
+  end
+  lost_at = lost_at or sys.millis()
+  if not hinted and sys.millis() - lost_at > 6000 then
+    hinted = true
+    ui.notify(_("The service needs a saved answer: open the app again and tick Remember"), 7000, "error")
+  end
+end
+
 local m = ui.Menu(_("Air alert"))
 local i_state, i_region, i_quiet, i_run
 local dirty
@@ -256,7 +283,7 @@ local function refresh()
   local value = since and since ~= "" and (_("since %s", since)) or ""
   if areas and areas ~= "" then value = areas .. " " .. value end
   if stale and stale ~= "" then value = _("as of %s", stale) end
-  m:set(i_state, {icon = (level == "red" or level == "yellow") and "warning" or level == "clear" and "ok" or "refresh",
+  m:set(i_state, {icon = (level == "red" or level == "yellow" or level == "denied") and "warning" or level == "clear" and "ok" or "refresh",
     text = text, value = value})
   m:set_value(i_region, r and r.name or "-")
   m:set_value(i_quiet, config.quiet_from == config.quiet_to and _("off")
@@ -264,16 +291,24 @@ local function refresh()
   m:set_value(i_run, level == "stopped" and _("off") or _("on"))
 end
 
-i_state = m:add("refresh", "...", "", function() ui.view_text(_("Air alert"), ABOUT) end)
-i_region = m:add("gps", _("Region"), "-", pick_region)
+i_state = m:add("refresh", "...", "", function()
+  if read_status() == "denied" then
+    allow()
+  else
+    ui.view_text(_("Air alert"), ABOUT)
+  end
+end)
+i_region = m:add("gps", _("Region"), "-", function()
+  if read_status() ~= "stopped" then allow() end
+  pick_region()
+end)
 m:slider("volume", _("Volume"), {min = 0, max = 100, step = 5, value = config.volume, unit = "%"},
   function(_m, _i, v) dirty = v end)
 m:add("play", _("Test"), sounds_menu)
 i_quiet = m:add("bell", _("Quiet hours"), "", quiet_menu)
 i_run = m:add("power", _("Service"), "", function()
   local on = read_status() ~= "stopped"
-  -- Сервіс сам не питає: дозвіл треба дати тут і запам'ятати
-  if not on and nilka.request and not nilka.request("net") then return end
+  if not on and not allow() then return end
   local ok, res, err = ui.require_admin(on and service.disable or service.enable, SERVICE, true)
   if ok and not res then ui.notify(err or "?", 3000, "error") end
   refresh()
@@ -288,8 +323,12 @@ m.on_show = refresh
 m.on_tick = function()
   flush()
   refresh()
+  check_saved()
 end
 refresh()
-if not core.region(config.region or "") then pick_region() end
+if not core.region(config.region or "") then
+  if read_status() ~= "stopped" then allow() end
+  pick_region()
+end
 m:show()
 flush()

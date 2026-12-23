@@ -21,8 +21,35 @@ nilka.need_gui()
 -- Саме файл: require("gps") спершу шукає в папці скрипта, тобто знайшов би цей
 local gps = dofile("/usr/lib/gps.lua")
 
+-- Сервіс працює у фоні й сам не питає: питаємо тут. Йому діє лише збережена відповідь («Запам'ятати»)
+local function allow()
+  if nilka.request("pins") then return true end
+  if nilka.permission("pins") == "denied" then
+    ui.notify(_("Pins not allowed") .. "\n" .. _("Settings / Apps / Permissions"), 5000, "error")
+  end
+  return false
+end
+
+-- Тут дозволили, а сервіс досі без дозволу — відповідь не зберегли; удруге за цей запуск система не спитає
+local lost_at, hinted
+local function check_saved()
+  if gps.read().state ~= "no_perm" or nilka.permission("pins") ~= "granted" then
+    lost_at = nil
+    return
+  end
+  lost_at = lost_at or sys.millis()
+  if not hinted and sys.millis() - lost_at > 4000 then
+    hinted = true
+    ui.notify(_("The service needs a saved answer: open the app again and tick Remember"), 7000, "error")
+  end
+end
+
 local m = ui.Menu("GPS")
 local i_state = m:add("refresh", "...", "", function() -- помилка — докладно
+  if gps.read().state == "no_perm" then
+    allow()
+    return
+  end
   local e = gps.read().error
   if e then ui.notify(e, 5000, "error") end
 end)
@@ -36,7 +63,10 @@ local i_speed = m:add("play", _("Speed"), "-")
 local i_time = m:add("bell", "UTC", "-")
 local i_link = m:add("usb", _("Link"), "-")
 m:separator()
-m:add("settings", _("Settings"), function() ui.config() end)
+m:add("settings", _("Settings"), function()
+  allow()
+  ui.config()
+end)
 local i_run
 
 local function refresh()
@@ -60,13 +90,15 @@ end
 
 i_run = m:add("power", _("Service"), "", function()
   local on = gps.read().state ~= "off"
-  -- Сервіс сам не питає: дозвіл треба дати тут і запам'ятати
-  if not on and nilka.request and not nilka.request("pins") then return end
+  if not on and not allow() then return end
   local ok, res, err = ui.require_admin(on and service.disable or service.enable, gps.SERVICE, true)
   if ok and not res then ui.notify(err or "?", 3000, "error") end
   refresh()
 end)
 m.interval = 1000
 m.on_show = refresh
-m.on_tick = refresh
+m.on_tick = function()
+  refresh()
+  check_saved()
+end
 m:show()

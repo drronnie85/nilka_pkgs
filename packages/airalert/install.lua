@@ -2,7 +2,7 @@
 -- віджет статусбару airalert (app/applet.lua; Параметри -> Екран і звук -> Статусбар, спершу в «Вимкнено»).
 return {
     name = "airalert",
-    version = "1.7",
+    version = "1.8",
     requires = { "wifi" },
     title = { en = "Air alert", uk = "Тривога" },
     desc = { en = "Air raid alerts in Ukraine: voice messages for the chosen region (siren.pp.ua)",

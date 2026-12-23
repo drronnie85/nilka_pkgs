@@ -34,8 +34,12 @@ return function()
     if not rx then return failed("error", "unknown pin " .. config.rx) end
     src = rx:find("^EXT") and "module" or "board"
     if not ext.ready(rx) then return failed("no_link") end
-    local p1 = ext.uart_begin(rx, config.tx, baud)
-    if not p1 then return failed("error", ext.error()) end
+    local p1, why = ext.uart_begin(rx, config.tx, baud)
+    if not p1 then
+      if nilka.permission("pins") ~= "granted" then return failed("no_perm") end -- дозволять — за секунду відкриє
+      local e = ext.error()
+      return failed("error", e and e ~= "" and e or why or "?")
+    end
     port = p1
     state = "no_data"
   end

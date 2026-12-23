@@ -4,14 +4,14 @@ return {
     packages = {
         {
             name = "airalert",
-            version = "1.7",
+            version = "1.8",
             title = { en = "Air alert", uk = "Тривога" },
             desc = { en = "Air raid alerts in Ukraine: voice messages for the chosen region (siren.pp.ua)", uk = "Повітряна тривога: голосові повідомлення для вибраної області (siren.pp.ua)" },
             author = "nilka",
             requires = { "wifi" },
-            file = "pkgs/airalert-1.7.zip",
-            size = 233692,
-            sha256 = "5810c5b2344e0584ef1aad7661604dbbe2782df69b269065b025e20d5a92c480",
+            file = "pkgs/airalert-1.8.zip",
+            size = 234324,
+            sha256 = "861d46a733e433f343fdc7f3173ed425951b5cfa4ce18ee476c79510e65ac2fa",
         },
         {
             name = "asteroids",
@@ -116,14 +116,14 @@ return {
         },
         {
             name = "gps",
-            version = "1.8",
+            version = "1.9",
             title = { en = "GPS", uk = "GPS" },
             desc = { en = "GPS receiver (NMEA, UBX): service with data for all apps, status bar widget", uk = "GPS-приймач (NMEA, UBX): сервіс з даними для всіх застосунків, віджет статусбару" },
             author = "nilka",
             requires = { "ext" },
-            file = "pkgs/gps-1.8.zip",
-            size = 18283,
-            sha256 = "92a4ec6eb660efc6290f6d2622186e8e826e6f3b440e0114670461e6ae6fef9d",
+            file = "pkgs/gps-1.9.zip",
+            size = 18977,
+            sha256 = "65f8566dbef7e7e6fb0e22b1b6586e390f2375c0ffb3fe57989f37e0fb32209f",
         },
         {
             name = "lc",

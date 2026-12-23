@@ -4,6 +4,7 @@
 -- @version 1.0
 -- @icon    icon.png
 -- @requires ext
+-- @permission pins "Talk to the radio chip"
 -- @config  dwell number "Dwell per channel" default=200 min=50 max=1000 unit=us help="Longer = more sensitive, slower sweep"
 -- @config  span number "Top channel" default=83 min=40 max=125 help="2.4 GHz ISM ends at ch 83 (2483 MHz); higher is rarely used"
 --

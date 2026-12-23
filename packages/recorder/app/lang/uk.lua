@@ -1,5 +1,7 @@
 -- Українська для Recorder
 return {
+  ["Record your voice"] = "Записувати голос",
+  ["Keep notes in ~/recordings"] = "Зберігати записи в ~/recordings",
   ["Recorder"] = "Диктофон",
   ["Voice recorder: WAV notes from the built-in microphone"] = "Голосові нотатки з вбудованого мікрофона (WAV)",
   ["Stop after silence"] = "Зупиняти в тиші",

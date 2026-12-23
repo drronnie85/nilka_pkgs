@@ -4,6 +4,7 @@
 -- @version 1.0
 -- @icon    icon.png
 -- @requires screen ble
+-- @permission ble "Find devices and trackers nearby"
 -- @config  alert_min number "Tracker alert after" default=10 min=1 max=120 unit=min help="A tracker away from its owner that stays near you this long is reported"
 -- @config  min_rssi number "Hide weaker than" default=-95 min=-110 max=-40 unit=dBm
 --

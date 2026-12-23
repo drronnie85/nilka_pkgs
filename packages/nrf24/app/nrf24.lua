@@ -4,6 +4,7 @@
 -- @version 1.1
 -- @icon    wifi
 -- @requires ext
+-- @permission pins "Talk to the radio chip"
 -- @config  csn pin "CSN" need=out default="EXT 2" help="SPI chip select. Hydra RF cap on the S3 module: EXT 2"
 -- @config  ce pin "CE" need=out default="EXT 1" help="RX/TX enable. Hydra RF: EXT 1"
 -- @config  sck pin "SPI SCK" need=out default="EXT 3" help="Hydra RF: EXT 3 (shared with CC1101)"

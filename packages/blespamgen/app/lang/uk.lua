@@ -1,5 +1,6 @@
 -- Українська для BLE Spam Gen
 return {
+  ["Send test adverts"] = "Надсилати тестову рекламу",
   ["BLE Spam Gen"] = "Генератор BLE-спаму",
   ["Test transmitter for the spam detector: pairing-popup adverts with a rotating MAC, Bruce FW catalog"] =
     "Тестовий передавач для детектора спаму: реклама спливайок з ротацією MAC, каталог Bruce FW",

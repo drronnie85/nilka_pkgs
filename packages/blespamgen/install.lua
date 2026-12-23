@@ -8,7 +8,7 @@ end
 
 return {
     name = "blespamgen",
-    version = "1.1",
+    version = "1.2",
     title = { en = "BLE Spam Gen", uk = "Генератор BLE-спаму" },
     desc = { en = "Transmitter to test the BLE spam detector (Bruce FW fingerprint catalog, rotating MAC, non-connectable)",
              uk = "Передавач для перевірки детектора BLE-спаму (каталог відбитків Bruce FW, ротація MAC, несполучний)" },

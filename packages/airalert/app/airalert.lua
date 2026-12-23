@@ -4,6 +4,7 @@
 -- @version 1.3
 -- @icon bell
 -- @requires wifi
+-- @permission net "Ask siren.pp.ua about alerts"
 -- @config region select "Region" from=regions.lua
 -- @config volume number "Volume" default=80 min=0 max=100 step=5 unit=%
 -- @config quiet_from number "Quiet from" default=0 min=0 max=23 unit=h help="In quiet hours only a red alert sounds. Equal hours: off"
@@ -271,6 +272,8 @@ m:add("play", _("Test"), sounds_menu)
 i_quiet = m:add("bell", _("Quiet hours"), "", quiet_menu)
 i_run = m:add("power", _("Service"), "", function()
   local on = read_status() ~= "stopped"
+  -- Сервіс сам не питає: дозвіл треба дати тут і запам'ятати
+  if not on and nilka.request and not nilka.request("net") then return end
   local ok, res, err = ui.require_admin(on and service.disable or service.enable, SERVICE, true)
   if ok and not res then ui.notify(err or "?", 3000, "error") end
   refresh()

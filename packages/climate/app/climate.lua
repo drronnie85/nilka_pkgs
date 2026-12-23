@@ -8,6 +8,7 @@
 -- @config  user text     "User"     maxlen=64 help="MQTT login (in HA: the Mosquitto user)"
 -- @config  pass password "Password" maxlen=64
 -- @requires screen wifi
+-- @permission net "Connect to the MQTT broker"
 -- Переклади — lang/uk.lua (ключ — англійський текст, у коді _("...")).
 
 -- Клімат: кондиціонери Home Assistant через MQTT.

@@ -2,6 +2,7 @@
 -- @desc    Text editor for the console
 -- @author  nilka
 -- @version 1.0
+-- @permission files "Open and save other files"
 
 -- Пакет nano (bin/ -> /usr/bin). Потрібен termui з /rom/lua. Файл до 512 КБ.
 -- ^S зберегти, ^X вийти, ^K вирізати рядок (кілька поспіль — разом), ^U вставити, ^F/^W пошук, ^G рядок,

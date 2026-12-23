@@ -4,6 +4,7 @@
 -- @version 2.0
 -- @icon    icon.png
 -- @requires ext
+-- @permission pins "Talk to the radio chip"
 -- @config  freq select "Frequency" default=433.92 options=433.92,315,434.42,868.35,915 unit=MHz help="Carrier of the remote"
 -- @config  repeats number "Send repeats" default=5 min=1 max=20 help="How many times a key is transmitted per press"
 --

@@ -7,6 +7,7 @@
 -- @config  sound  bool   "Sound"      default=true
 -- @config  vibro  bool   "Vibration"  default=true
 -- @requires screen wifi
+-- @permission net "Download the map"
 -- Переклади — lang/uk.lua (ключ — англійський текст, у коді _("...")).
 
 -- Кратери: гібрид GPS-трекера й Asteroids. Карта OpenStreetMap крутиться як у трекері, тап — вибух

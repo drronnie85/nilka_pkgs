@@ -7,7 +7,7 @@ end
 
 return {
     name = "blescan",
-    version = "1.2",
+    version = "1.3",
     title = { en = "BLE Scanner", uk = "BLE-сканер" },
     desc = { en = "Bluetooth LE devices around you and a tracker detector (AirTag, SmartTag, Tile, Chipolo, Google Find Hub)",
              uk = "Bluetooth LE-пристрої навколо й детектор трекерів (AirTag, SmartTag, Tile, Chipolo, Google Find Hub)" },

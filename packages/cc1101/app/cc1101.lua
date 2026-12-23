@@ -4,6 +4,7 @@
 -- @version 1.0
 -- @icon    charge
 -- @requires ext
+-- @permission pins "Talk to the radio chip"
 -- @config  cs pin "CS" need=out default="EXT 12" help="Chip select. Hydra RF cap on the S3 module: EXT 12"
 -- @config  gdo0 pin "GDO0 (data)" need=out default="EXT 6" help="Raw pulses in and out. Hydra RF: EXT 6"
 -- @config  sck pin "SPI SCK" need=out default="EXT 3" help="Hydra RF: EXT 3 (shared with nRF24)"

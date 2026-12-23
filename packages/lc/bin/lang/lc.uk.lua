@@ -1,5 +1,8 @@
 -- Українська для Lua Commander (lc.lua): у папці кількох скриптів файл — lang/<скрипт>.<мова>.lua
 return {
+    ["Show, copy and delete files"] = "Показувати, копіювати й видаляти файли",
+    ["No permission: %s"] = "Немає дозволу: %s",
+    ["Run commands"] = "Виконувати команди",
     ["Two-panel file manager for the console (telnet / USB-COM), like mc"] =
         "Двопанельний файловий менеджер для консолі (telnet / USB-COM), як mc",
     ["Runs from the console: telnet or USB-COM, just type lc"] = "Запускається з консолі: telnet або USB-COM — просто lc",

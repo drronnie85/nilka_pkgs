@@ -1,5 +1,6 @@
 -- Українська для Air alert
 return {
+    ["Ask siren.pp.ua about alerts"] = "Питати siren.pp.ua про тривоги",
     ["Air alert"] = "Тривога",
     ["Air raid alerts in Ukraine: voice messages for the chosen region (siren.pp.ua)"] =
         "Повітряна тривога: голосові повідомлення для вибраної області (siren.pp.ua)",

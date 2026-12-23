@@ -7,7 +7,7 @@ end
 
 return {
     name = "spectrum",
-    version = "1.2",
+    version = "1.3",
     title = { en = "Spectrum", uk = "Спектр 2.4 ГГц" },
     desc = { en = "2.4 GHz spectrum analyzer on an nRF24L01+: WiFi, BLE and other traffic by channel",
              uk = "Аналізатор спектра 2.4 ГГц на nRF24L01+: WiFi, BLE та інший трафік по каналах" },

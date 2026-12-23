@@ -1,5 +1,6 @@
 -- Українська для BLE Spam Detector
 return {
+  ["Listen for pairing spam"] = "Слухати, чи немає спаму сполучення",
   ["BLE Spam Detector"] = "Детектор BLE-спаму",
   ["Warns when someone floods pairing popups nearby (Sour Apple, Fast Pair, Swift Pair, Samsung)"] =
     "Попереджає, коли поруч хтось флудить спливайками сполучення (Sour Apple, Fast Pair, Swift Pair, Samsung)",

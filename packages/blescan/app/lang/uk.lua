@@ -1,5 +1,6 @@
 -- Українська для BLE Scanner
 return {
+  ["Find devices and trackers nearby"] = "Шукати пристрої й трекери поруч",
   ["BLE Scanner"] = "BLE-сканер",
   ["Bluetooth LE devices around you, and trackers (AirTag, SmartTag, Tile...) that stay with you"] =
     "Bluetooth LE-пристрої навколо і трекери (AirTag, SmartTag, Tile...), що їдуть разом з вами",

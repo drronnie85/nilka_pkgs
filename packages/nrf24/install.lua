@@ -8,7 +8,7 @@ end
 
 return {
     name = "nrf24",
-    version = "1.1",
+    version = "1.2",
     title = { en = "nRF24", uk = "nRF24" },
     desc = { en = "nRF24L01+ 2.4 GHz radio library (channel power scan) with pin settings; extension module or board pins",
              uk = "Бібліотека радіо nRF24L01+ 2.4 ГГц (потужність по каналах) з налаштуванням пінів; модуль розширення або піни плати" },

@@ -1,5 +1,6 @@
 -- Українська для Craters (ключ — англійський текст з коду / маніфесту)
 return {
+    ["Download the map"] = "Завантажувати мапу",
     ["Craters"] = "Кратери",
     ["OSM map: tap to blow it up, the crater stays forever"] = "Карта OSM, тап — вибух, а на місці лишається кратер назавжди",
     ["Blast size"] = "Розмір вибуху",

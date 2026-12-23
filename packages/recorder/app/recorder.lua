@@ -4,6 +4,8 @@
 -- @version 1.1
 -- @icon    icon.png
 -- @requires screen mic
+-- @permission mic "Record your voice"
+-- @permission files "Keep notes in ~/recordings"
 -- @config  silence number "Stop after silence" default=0 min=0 max=30 step=1 unit=s help="0 — never; the recording stops by itself when it is quiet for this long"
 -- @config  max number "Longest recording" default=60 min=0 max=240 step=10 unit=min help="0 — no limit"
 

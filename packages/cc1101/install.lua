@@ -8,7 +8,7 @@ end
 
 return {
     name = "cc1101",
-    version = "1.0",
+    version = "1.1",
     title = { en = "CC1101", uk = "CC1101" },
     desc = { en = "CC1101 sub-GHz radio library (OOK record/replay) with pin settings; extension module or board pins",
              uk = "Бібліотека радіо CC1101 (запис/відтворення OOK) з налаштуванням пінів; модуль розширення або піни плати" },

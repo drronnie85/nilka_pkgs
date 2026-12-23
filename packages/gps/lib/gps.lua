@@ -14,7 +14,8 @@
 -- (лише коли є сигнал: до того годинник приймача бреше), proto ("nmea" | "ubx"), baud, source ("board" | "module"),
 -- good / bad (повідомлень прийнято / зіпсовано), error. Точка лишається й після втрати сигналу — дивіться age чи state.
 -- state: "fix", "no_fix" (супутників мало), "no_data" (порт мовчить), "garbage" (дані є, та не розібрати: швидкість?),
--- "no_link" (модуль не на зв'язку), "no_pin" (пін RX не вибрано), "error", "off" (сервіс не працює).
+-- "no_link" (модуль не на зв'язку), "no_pin" (пін RX не вибрано), "error", "off" (сервіс не працює), "denied" (застосунку
+-- не дозволили місце: у його маніфесті має бути -- @permission location "навіщо").
 local M = {}
 
 M.SERVICE = "gps"
@@ -46,7 +47,8 @@ function M.read()
   local now = sys.millis()
   if not cached or now - cached_at >= M.CACHE_MS then
     local i = service.info(M.SERVICE)
-    cached = i and i.running and M.parse(i.status) or {state = "off"}
+    -- без дозволу застосунку «місце» (-- @permission location) сервіс видно, а координат немає
+    cached = i and i.denied and {state = "denied"} or i and i.running and M.parse(i.status) or {state = "off"}
     cached_at = now
   end
   local g = cached
@@ -66,10 +68,10 @@ end
 
 local TEXT = {
   en = {fix = "Fix", no_fix = "No signal", no_data = "No data", garbage = "Unreadable data", no_link = "Module offline",
-    no_pin = "RX pin is not set", error = "Error", off = "Service is off"},
+    no_pin = "RX pin is not set", error = "Error", off = "Service is off", denied = "No permission"},
   uk = {fix = "Є сигнал", no_fix = "Немає сигналу", no_data = "Немає даних", garbage = "Дані нечитні",
     no_link = "Модуль не на зв'язку", no_pin = "Виберіть пін RX", error = "Помилка",
-    off = "Сервіс вимкнено"},
+    off = "Сервіс вимкнено", denied = "Немає дозволу"},
 }
 
 -- Стан (типово — поточний) коротким підписом мовою системи

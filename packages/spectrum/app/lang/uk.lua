@@ -1,5 +1,6 @@
 -- Українська для Spectrum
 return {
+  ["Talk to the radio chip"] = "Працювати з радіочипом",
   ["Spectrum"] = "Спектр 2.4 ГГц",
   ["2.4 GHz band spectrum analyzer on an nRF24L01+: see WiFi, BLE and other traffic"] =
     "Аналізатор спектра 2.4 ГГц на nRF24L01+: видно WiFi, BLE та інший трафік",

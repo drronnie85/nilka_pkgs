@@ -3,6 +3,8 @@
 -- @author  nilka
 -- @version 1.9
 -- @icon    directory
+-- @permission files "Show, copy and delete files"
+-- @permission shell "Run commands"
 
 -- Запуск з консолі: `lc [DIR [DIR2]]` (вбудована /rom/bin — у PATH); обидві панелі — поточна папка (або DIR, DIR2).
 -- Клавіші: ↑↓ PgUp PgDn Home End — рух, Enter — увійти / переглянути, Backspace — вгору, Tab — інша панель,
@@ -189,10 +191,12 @@ local panels = { newPanel(here), newPanel(startDir(arg[2], here)) }
 local active = 1
 local status, statusErr = "", false
 
+local function refused(err) return err and err:lower():find("permission denied", 1, true) end
+
 local function reload(p, keepName)
     local items, err = listDir(p.path)
     if not items then
-        status, statusErr = err or _("can't open %s", p.path), true
+        status, statusErr = refused(err) and _("No permission: %s", p.path) or err or _("can't open %s", p.path), true
         p.path = parent(p.path)
         items = listDir(p.path) or {}
     end
@@ -614,9 +618,9 @@ end
 
 -- Перегляд файлу: ↑↓ PgUp PgDn Home End, q / Esc / F3 — назад
 local function view(path)
-    local f = io.open(path, "rb")
+    local f, err = io.open(path, "rb")
     if not f then
-        say(_("Can't open %s", path), true)
+        say(refused(err) and _("No permission: %s", path) or _("Can't open %s", path), true)
         return
     end
     local data = f:read(256 * 1024) or ""

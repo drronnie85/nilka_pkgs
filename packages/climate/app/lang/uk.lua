@@ -1,5 +1,6 @@
 -- Українська для Climate (ключ — англійський текст з коду / маніфесту)
 return {
+    ["Connect to the MQTT broker"] = "З'єднуватися з MQTT-брокером",
     ["Climate"] = "Клімат",
     ["Home Assistant air conditioners over MQTT"] = "Кондиціонери Home Assistant через MQTT",
     ["Broker"] = "Брокер",

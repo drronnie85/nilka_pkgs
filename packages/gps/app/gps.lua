@@ -4,6 +4,8 @@
 -- @version 1.1
 -- @icon icon.png
 -- @requires ext
+-- @permission pins "Read the GPS receiver"
+-- @provides location
 -- @config rx pin "RX" need=in help="Our pin wired to the receiver TX"
 -- @config tx pin "TX" need=out help="Our pin wired to the receiver RX. Only needed to switch the protocol"
 -- @config baud select "Baud rate" default=auto options=auto,4800,9600,19200,38400,57600,115200 help="Auto: tries the usual rates until the data makes sense"
@@ -58,6 +60,8 @@ end
 
 i_run = m:add("power", _("Service"), "", function()
   local on = gps.read().state ~= "off"
+  -- Сервіс сам не питає: дозвіл треба дати тут і запам'ятати
+  if not on and nilka.request and not nilka.request("pins") then return end
   local ok, res, err = ui.require_admin(on and service.disable or service.enable, gps.SERVICE, true)
   if ok and not res then ui.notify(err or "?", 3000, "error") end
   refresh()

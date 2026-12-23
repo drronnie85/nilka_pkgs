@@ -4,6 +4,7 @@
 -- @version 2.0
 -- @icon    icon.png
 -- @requires screen ble
+-- @permission ble "Listen for pairing spam"
 -- @config  distinct number "Alarm after N addresses" default=5 min=2 max=30 help="Spam rotates its MAC: this many different addresses with one pairing fingerprint in a few seconds = spam"
 --
 -- Детектор BLE-спаму. Спам сполучення крутить MAC-адресу на кожен пакет, тож багато різних адрес з тим самим відбитком

@@ -1,5 +1,6 @@
 -- Українська для Remotes
 return {
+  ["Talk to the radio chip"] = "Працювати з радіочипом",
   ["Remotes"] = "Пульти",
   ["433 MHz OOK remotes: record a signal, save it, replay and manage your keys (CC1101)"] =
     "Пульти 433 МГц (OOK): записати сигнал, зберегти, відтворити й керувати ключами (CC1101)",

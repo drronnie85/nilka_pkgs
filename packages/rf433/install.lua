@@ -7,7 +7,7 @@ end
 
 return {
     name = "rf433",
-    version = "2.2",
+    version = "2.3",
     title = { en = "Remotes", uk = "Пульти" },
     desc = { en = "Record, replay and manage 433 MHz OOK remotes (CC1101)",
              uk = "Запис, відтворення й керування пультами 433 МГц (CC1101)" },

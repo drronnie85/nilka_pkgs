@@ -1,5 +1,6 @@
 -- Українська для CC1101
 return {
+  ["Talk to the radio chip"] = "Працювати з радіочипом",
   ["CC1101 sub-GHz radio library: pins and a chip check. Used by apps such as Remotes"] =
     "Бібліотека радіо CC1101 (до 1 ГГц): піни й перевірка чипа. Нею користуються, напр., «Пульти»",
   ["Chip select. Hydra RF cap on the S3 module: EXT 12"] = "Вибір чипа. Кеп Hydra RF на S3-модулі: EXT 12",

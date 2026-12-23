@@ -1,7 +1,7 @@
 -- Пакет nilka: Climate. Типове встановлення: app/ -> /usr/apps/climate, ярлик на робочому столі.
 return {
     name = "climate",
-    version = "1.7",
+    version = "1.8",
     requires = { "screen", "wifi" },
     title = { en = "Climate", uk = "Клімат" },
     desc = { en = "Home Assistant air conditioners over MQTT", uk = "Кондиціонери Home Assistant через MQTT" },

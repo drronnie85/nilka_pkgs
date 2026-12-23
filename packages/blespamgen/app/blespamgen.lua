@@ -4,6 +4,7 @@
 -- @version 1.0
 -- @icon    icon.png
 -- @requires screen ble
+-- @permission ble "Send test adverts"
 -- @config  rate number "Packets per second" default=8 min=2 max=10 help="Нова адреса за пакет"
 --
 -- Генератор BLE-спаму — ТІЛЬКИ щоб перевіряти детектор. Відбитки — каталог Bruce FW (Apple-навушники/Beats, NearbyAction,

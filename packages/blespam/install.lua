@@ -8,7 +8,7 @@ end
 
 return {
     name = "blespam",
-    version = "2.1",
+    version = "2.2",
     title = { en = "BLE Spam Detector", uk = "Детектор BLE-спаму" },
     desc = { en = "Detects BLE pairing-popup spam (Apple, Fast Pair, Swift Pair, Samsung, iBeacon) by its over-the-air signature",
              uk = "Виявляє спам BLE-спливайок сполучення (Apple, Fast Pair, Swift Pair, Samsung, iBeacon) за радіосигнатурою" },

@@ -1,12 +1,12 @@
 -- @name GPS
 -- @icon /usr/apps/gps/icon.png
--- @desc GPS: green — accurate fix, yellow — rough fix, blue — looking for satellites, grey — no data; hidden when the gps service is off
+-- @desc GPS: green — accurate fix, yellow — rough fix, red — likely spoofed, blue — looking for satellites, grey — no data; hidden when the gps service is off
 -- @type applet
 -- @config count bool "Satellites" default=false help="Number of satellites next to the icon"
 local gps = dofile("/usr/lib/gps.lua") -- require("gps") знайшов би цей самий файл
 nilka.fps = 2
 
-local GREEN, YELLOW, BLUE, GREY = 0x40D060, 0xFFC800, 0x3C8CFF, 0x8A8F96
+local GREEN, YELLOW, RED, BLUE, GREY = 0x40D060, 0xFFC800, 0xFF3030, 0x3C8CFF, 0x8A8F96
 local ROUGH = 10 -- м: точність гірша — жовтий
 
 -- Віджет видно, поки сервіс gps увімкнений (або ще працює): вимкнули — хост ховає віджет
@@ -50,11 +50,13 @@ function nilka.draw()
   local on = service_on()
   local g = on and gps.read() or {state = "off"}
   local s = g.state
-  -- fix: точно — зелений, грубо — жовтий; шукає супутники — синій (хвилі біжать); решта (порт мовчить, модуль
+  -- fix: точно — зелений, грубо — жовтий; підміна — червоний; шукає супутники — синій (хвилі біжать); решта (порт мовчить, модуль
   -- не на зв'язку, пін не вибрано, помилка, сервіс ще не стартував) — сірий: даних немає
   local c, waves = GREY, 0
   if s == "fix" then
     c, waves = (g.acc and g.acc <= ROUGH) and GREEN or YELLOW, 2
+  elseif s == "spoof" then
+    c, waves = RED, 2
   elseif s == "no_fix" then
     phase = (phase + 1) % 3
     c, waves = BLUE, phase
@@ -65,5 +67,5 @@ function nilka.draw()
   display.clear()
   if not on then return end -- нічого не намалювали — хост ховає віджет
   satellite(0, 0, c, waves)
-  if config.count and (s == "fix" or s == "no_fix") then display.text(tostring(g.sats or 0), 20, 0, c, 14) end
+  if config.count and (s == "fix" or s == "spoof" or s == "no_fix") then display.text(tostring(g.sats or 0), 20, 0, c, 14) end
 end

@@ -7,6 +7,8 @@ return {
     ["Settings / Apps / Permissions"] = "Параметри / Застосунки / Дозволи",
     ["The service needs a saved answer: open the app again and tick Remember"] =
         "Сервісу потрібна збережена відповідь: відкрийте застосунок знову й поставте «Запам'ятати»",
+    ["The satellite time does not match the clock of this device, so someone is probably faking the GPS signal (jamming nearby). The coordinates, speed and altitude below are false.\n\nOther apps do not get them. When the real signal returns, everything recovers by itself; if not, power the receiver off for a minute."] =
+        "Час супутників не збігається з годинником пристрою: імовірно, сигнал GPS підмінено (поруч працює РЕБ). Координати, швидкість і висота в списку — неправдиві.\n\nІншим застосункам вони не передаються. Коли повернеться справжній сигнал, усе відновиться саме; якщо ні — вимкніть приймачу живлення на хвилину.",
     ["Baud rate"] = "Швидкість",
     ["Auto: tries the usual rates until the data makes sense"] = "Авто — перебирає звичні швидкості, поки дані не стануть читними",
     ["Protocol"] = "Протокол",

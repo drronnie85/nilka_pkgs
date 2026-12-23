@@ -13,9 +13,10 @@
 -- hdop * 2.5), hdop, sats (у рішенні), view (чути), snr (найсильніший, дБГц), utc = {year, month, day, hour, min, sec}
 -- (лише коли є сигнал: до того годинник приймача бреше), proto ("nmea" | "ubx"), baud, source ("board" | "module"),
 -- good / bad (повідомлень прийнято / зіпсовано), error. Точка лишається й після втрати сигналу — дивіться age чи state.
--- state: "fix", "no_fix" (супутників мало), "no_data" (порт мовчить), "garbage" (дані є, та не розібрати: швидкість?),
+-- state: "fix", "spoof" (сигнал підмінено: час супутників не збігається з нашим), "no_fix" (супутників мало), "no_data" (порт мовчить), "garbage" (дані є, та не розібрати: швидкість?),
 -- "no_link" (модуль не на зв'язку), "no_pin" (пін RX не вибрано), "no_perm" (сервісу не дали дозвіл pins), "error", "off" (сервіс не працює), "denied" (застосунку
 -- не дали дозвіл gps: у його маніфесті має бути -- @permission gps "навіщо").
+-- Підмінені координати — лише у fake = {lat, lon}: lat, lon, lat_e7, lon_e7 тоді nil, а position() нічого не дає.
 local M = {}
 
 M.SERVICE = "gps"
@@ -33,6 +34,10 @@ function M.parse(s)
     if STR[k] then g[k] = v else g[k] = INT[k] and math.tointeger(v) or tonumber(v) end
   end
   if g.lat_e7 and g.lon_e7 then g.lat, g.lon = g.lat_e7 / 10000000, g.lon_e7 / 10000000 end
+  if g.fake then
+    g.fake = {lat = g.lat, lon = g.lon}
+    g.lat, g.lon, g.lat_e7, g.lon_e7 = nil, nil, nil, nil
+  end
   if g.utc then
     local n = {}
     for v in g.utc:gmatch("%d+") do n[#n + 1] = math.tointeger(v) end
@@ -67,9 +72,9 @@ function M.fixed()
 end
 
 local TEXT = {
-  en = {fix = "Fix", no_fix = "No signal", no_data = "No data", garbage = "Unreadable data", no_link = "Module offline",
+  en = {fix = "Fix", spoof = "Likely spoofed", no_fix = "No signal", no_data = "No data", garbage = "Unreadable data", no_link = "Module offline",
     no_pin = "RX pin is not set", no_perm = "Pins not allowed", error = "Error", off = "Service is off", denied = "No permission"},
-  uk = {fix = "Є сигнал", no_fix = "Немає сигналу", no_data = "Немає даних", garbage = "Дані нечитні",
+  uk = {fix = "Є сигнал", spoof = "Схоже на підміну", no_fix = "Немає сигналу", no_data = "Немає даних", garbage = "Дані нечитні",
     no_link = "Модуль не на зв'язку", no_pin = "Виберіть пін RX", no_perm = "Піни не дозволено", error = "Помилка",
     off = "Сервіс вимкнено", denied = "Немає дозволу"},
 }

@@ -32,7 +32,7 @@ end
 
 return {
     name = "gps",
-    version = "1.9",
+    version = "1.10",
     title = { en = "GPS", uk = "GPS" },
     desc = { en = "GPS receiver (NMEA, UBX): service with data for all apps, status bar widget",
              uk = "GPS-приймач (NMEA, UBX): сервіс з даними для всіх застосунків, віджет статусбару" },

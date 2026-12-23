@@ -5,6 +5,15 @@ local Parser = require("parser")
 local BAUDS = {9600, 115200, 38400, 57600, 19200, 4800}
 local KEYS = {"rx", "tx", "baud", "proto"}
 local FRESH_MS = 5000
+local ROLLOVER = 1024 * 7 * 24 * 60 -- хв: старі приймачі помиляються рівно на 1024 тижні — це не підміна
+
+-- Підміна сигналу (спуфінг) майже завжди видає себе часом: супутники — точний годинник, а він розходиться з нашим (NTP).
+-- true | false; nil — невідомо (годинник не виставлено, приймач ще не сказав дати)
+local function spoofed(p)
+  if not p.stamp or not time.now() then return nil end
+  local d = math.abs(p.stamp - os.time() // 60) % ROLLOVER
+  return math.min(d, ROLLOVER - d) > 5
+end
 
 return function()
   local p, port, src, baud, state, err
@@ -12,6 +21,7 @@ return function()
   local try = 1 -- номер у BAUDS
   local good0, bytes = 0, 0 -- від відкриття: розібрано до нього, байтів після
   local sign, seen, published_at = nil, nil, 0
+  local fake = false -- остання точка — підміна: лишається й тоді, коли сигнал зник
 
   local function close()
     if port then ext.uart_end(port) end
@@ -72,6 +82,10 @@ return function()
       return open() -- порт міг забрати інший скрипт, модуль — перезапуститись
     elseif talks then
       state = p.at and now - p.at <= FRESH_MS and "fix" or "no_fix"
+      if state == "fix" then
+        fake = spoofed(p) or false
+        if fake then state = "spoof" end
+      end
     elseif bytes > 0 and now - opened_at > 2500 then
       state = "garbage"
       if config.baud == "auto" then -- байти є, а повідомлень немає: інша швидкість
@@ -101,9 +115,10 @@ return function()
     put("acc", p.acc, "%.1f") put("hdop", p.hdop, "%.2f")
     put("alt", p.alt, "%.1f") put("speed", p.speed, "%.1f") put("course", p.course, "%.1f")
     local u = p.utc
-    if state == "fix" and u.year and u.hour then
+    if (state == "fix" or state == "spoof") and u.year and u.hour then
       put("utc", string.format("%04d-%02d-%02dT%02d:%02d:%02d", u.year, u.month, u.day, u.hour, u.min, u.sec))
     end
+    if fake then put("fake", 1) end
     put("proto", p.proto) put("baud", baud) put("source", src)
     put("good", p.good) put("bad", p.bad)
     put("error", err) -- останнім: текст із пробілами
@@ -116,7 +131,7 @@ return function()
     for i, k in ipairs(KEYS) do v[i] = tostring(config[k]) end
     v = table.concat(v, " ")
     if v == sign then return end
-    sign, try, p = v, 1, Parser.new()
+    sign, try, p, fake = v, 1, Parser.new(), false
     open()
   end
 

@@ -50,6 +50,10 @@ local i_state = m:add("refresh", "...", "", function() -- помилка — д�
     allow()
     return
   end
+  if gps.read().state == "spoof" then
+    ui.view_text(gps.text(), _("The satellite time does not match the clock of this device, so someone is probably faking the GPS signal (jamming nearby). The coordinates, speed and altitude below are false.\n\nOther apps do not get them. When the real signal returns, everything recovers by itself; if not, power the receiver off for a minute."))
+    return
+  end
   local e = gps.read().error
   if e then ui.notify(e, 5000, "error") end
 end)
@@ -75,8 +79,9 @@ local function refresh()
   m:set(i_state, {icon = s == "fix" and "ok" or (s == "no_fix" or s == "no_data") and "refresh" or "warning",
     text = gps.text(), value = ""})
   local function f(i, v, fmt, ...) m:set_value(i, v and string.format(fmt, v, ...) or "-") end
-  f(i_lat, g.lat, "%.5f")
-  f(i_lon, g.lon, "%.5f")
+  local at = g.fake or g
+  f(i_lat, at.lat, "%.5f")
+  f(i_lon, at.lon, "%.5f")
   f(i_acc, g.acc, "%.1f %s", _("m"))
   m:set_value(i_sats, g.sats and (g.view and g.sats .. " / " .. g.view or tostring(g.sats)) or "-")
   f(i_snr, g.snr, "%d %s", _("dB"))

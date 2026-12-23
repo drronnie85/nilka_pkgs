@@ -44,11 +44,21 @@ function NMEA.GGA(p, f)
     p.acc = p.hdop and p.hdop * 2.5
   end
 end
+-- Дата й година з одного повідомлення -> p.stamp: хвилини від 1970 (UTC). Окремі поля utc опівночі на мить розходяться
+local function stamp(p)
+  local u = p.utc
+  if not (u.year and u.month and u.day and u.hour and u.min) then return end
+  local y, m = u.month <= 2 and u.year - 1 or u.year, (u.month + 9) % 12
+  local days = 365 * y + y // 4 - y // 100 + y // 400 + (153 * m + 2) // 5 + u.day - 1 - 719468
+  p.stamp = (days * 24 + u.hour) * 60 + u.min
+end
+
 -- $xxRMC,час,A|V,lat,N,lon,E,вузли,курс,ддммрр,...
 function NMEA.RMC(p, f)
   clock(p, f[2])
   local d, m, y = f[10]:match("^(%d%d)(%d%d)(%d%d)$")
   if d then p.utc.day, p.utc.month, p.utc.year = int(d), int(m), 2000 + int(y) end
+  if d and f[2] ~= "" then stamp(p) end
   if f[3] == "A" and place(p, coord(f[4], f[5], 2), coord(f[6], f[7], 3)) then
     p.speed = (tonumber(f[8]) or 0) * 1.852
     p.course = tonumber(f[9]) -- стоїмо — курсу немає
@@ -92,6 +102,7 @@ UBX["\x01\x07"] = function(p, d)
   local year, month, day, hour, min, sec, valid = string.unpack("<I2BBBBBB", d, 5)
   if valid & 1 ~= 0 then p.utc.year, p.utc.month, p.utc.day = year, month, day end
   if valid & 2 ~= 0 then p.utc.hour, p.utc.min, p.utc.sec = hour, min, sec end
+  if valid & 3 == 3 then stamp(p) end
   local fix, flags, _f2, sats, lon, lat, _h, msl, hacc = string.unpack("<BBBBi4i4i4i4i4", d, 21)
   p.sats, p.hdop = sats, nil
   if (fix >= 2 and fix <= 4) and flags & 1 ~= 0 then

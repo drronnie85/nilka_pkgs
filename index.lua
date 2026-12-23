@@ -116,14 +116,14 @@ return {
         },
         {
             name = "gps",
-            version = "1.9",
+            version = "1.10",
             title = { en = "GPS", uk = "GPS" },
             desc = { en = "GPS receiver (NMEA, UBX): service with data for all apps, status bar widget", uk = "GPS-приймач (NMEA, UBX): сервіс з даними для всіх застосунків, віджет статусбару" },
             author = "nilka",
             requires = { "ext" },
-            file = "pkgs/gps-1.9.zip",
-            size = 18977,
-            sha256 = "65f8566dbef7e7e6fb0e22b1b6586e390f2375c0ffb3fe57989f37e0fb32209f",
+            file = "pkgs/gps-1.10.zip",
+            size = 20452,
+            sha256 = "41a8190331849c685a810dc12a3d82a721048b26734bd1fdc46973b9eb40fb29",
         },
         {
             name = "lc",

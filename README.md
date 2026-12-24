@@ -56,18 +56,19 @@ packages/NAME/statusbar/... -> /usr/share/statusbar (віджети статус
 packages/NAME/widgets/...   -> /usr/share/widgets (віджети робочого столу)
 packages/NAME/keyboards/... -> /usr/share/keyboards (розкладки клавіатури; в install.lua — kind = "keyboard")
 pkgs/NAME-VERSION.zip       зібрані пакети
-index.lua                   індекс: return { packages = { {name, version, title, desc, author, depends, file, size, sha256}, ... } }
+index.lua                   індекс: return { packages = { {name, version, title, desc, author, depends, permissions, root, file, size, sha256}, ... } }
 ```
 
 Залежності — `depends = { "NAME>=1.0" }` в `install.lua`: `pkg install` ставить увесь ланцюжок залежностей,
 `pkg remove` не дає видалити те, від чого залежать інші (`-f` — примусово). Бібліотеки — папка `lib/` пакета (-> `/usr/lib`).
 
-Формат `install.lua` і хуки (install/upgrade/remove) — [Пакети](https://github.com/drronnie85/nilka/blob/main/docs/lua/packages.md); теми й розкладки — [Теми](https://github.com/drronnie85/nilka/blob/main/docs/lua/themes.md).
+Формат `install.lua` і хуки (install/upgrade/remove), що пакету можна й не можна — [Пакети](https://github.com/drronnie85/nilka/blob/main/docs/lua/packages.md); теми й розкладки — [Теми](https://github.com/drronnie85/nilka/blob/main/docs/lua/themes.md).
 
 ### Додати або оновити пакет
 
 1. Покласти файли в `packages/NAME/` (збільшити `version` в `install.lua` при зміні).
 2. `python tools/build.py` — перезбирає `pkgs/*.zip` і `index.lua` (архіви відтворювані: незмінний пакет — той самий sha256).
+   Дозволи (`@permission` усіх скриптів) і `root` потрапляють в індекс самі.
 3. Закомітити разом `packages/`, `pkgs/` і `index.lua`.
 
 ## gps — API

@@ -45,10 +45,39 @@ def lua_value(v):
     if isinstance(v, dict):
         return "{ " + ", ".join(f"{k} = {q(x)}" for k, x in sorted(v.items())) + " }"
     if isinstance(v, list):
+        if not v:
+            return "{}"
         return "{ " + ", ".join(q(x) for x in v) + " }"
     if isinstance(v, int):
         return str(v)
     return q(v)
+
+
+def permissions(files, pdir):
+    """Що просять скрипти: @permission з коментарів на початку кожного .lua; скрипт оболонки — shell (як pkg.cpp, readNeeds)"""
+    out = []
+    for p in files:
+        rel = os.path.relpath(p, pdir).replace(os.sep, "/")
+        if rel == "install.lua":
+            continue
+        low = rel.lower()
+        if low.endswith(".sh") or (rel.startswith("bin/") and not low.endswith(".lua")):
+            names = ["shell"]
+        elif low.endswith(".lua"):
+            names = []
+            for line in open(p, encoding="utf-8-sig").read().splitlines()[:200]:
+                line = line.strip()
+                if not line or line.startswith("#!"):
+                    continue
+                if not line.startswith("--"):
+                    break
+                m = re.match(r"--\s*@permission\s+([a-z0-9._]+)", line)
+                if m:
+                    names.append(m.group(1))
+        else:
+            continue
+        out += [n for n in names if n not in out]
+    return sorted(set(out))
 
 
 def build(pdir):
@@ -90,6 +119,10 @@ def build(pdir):
     req = lua_list(src, "requires")
     if req:
         entry["requires"] = req
+    entry["permissions"] = permissions(files, pdir)
+    root = lua_text(src, "root")
+    if root:
+        entry["root"] = root
     print(f"{zname}: {len(files)} files, {len(data)} bytes")
     return entry
 
@@ -102,7 +135,7 @@ def main():
     for f in os.listdir(OUT):  # старі версії
         if f.endswith(".zip") and f not in keep:
             os.remove(os.path.join(OUT, f))
-    order = ["name", "version", "kind", "title", "desc", "author", "depends", "requires", "file", "size", "sha256"]
+    order = ["name", "version", "kind", "title", "desc", "author", "depends", "requires", "permissions", "root", "file", "size", "sha256"]
     lines = ["-- Індекс репозиторію пакетів nilka (згенеровано tools/build.py — не редагувати вручну)",
              "return {", '    name = "nilka_pkgs",', "    packages = {"]
     for e in entries:

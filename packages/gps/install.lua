@@ -26,13 +26,13 @@ local function files(pkg)
     assert(pkg.copy("lib", pkg.dirs().lib))
     assert(pkg.applet("applet.lua", "gps"))
     assert(pkg.desktop("gps.lua"))
-    assert(pkg.service("gps", "gps.lua", { args = "--service", restart = "always", user = "nilka",
+    assert(pkg.service("gps", "gps.lua", { args = "--service", restart = "always",
         desc = "GPS receiver" }))
 end
 
 return {
     name = "gps",
-    version = "1.10",
+    version = "1.11",
     title = { en = "GPS", uk = "GPS" },
     desc = { en = "GPS receiver (NMEA, UBX): service with data for all apps, status bar widget",
              uk = "GPS-приймач (NMEA, UBX): сервіс з даними для всіх застосунків, віджет статусбару" },

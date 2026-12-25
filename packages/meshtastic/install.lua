@@ -3,13 +3,13 @@
 local function files(pkg)
     assert(pkg.copy("app"))
     assert(pkg.desktop("meshtastic.lua"))
-    assert(pkg.service("meshtastic", "meshtastic.lua", { args = "--service", restart = "always", user = "nilka",
+    assert(pkg.service("meshtastic", "meshtastic.lua", { args = "--service", restart = "always",
         screen = true, enabled = false, desc = "Meshtastic LoRa messenger" }))
 end
 
 return {
     name = "meshtastic",
-    version = "1.0",
+    version = "1.1",
     title = { en = "Meshtastic", uk = "Meshtastic" },
     desc = { en = "Meshtastic messenger over LoRa (SX1262): channels and direct messages, no internet needed",
              uk = "Месенджер Meshtastic через LoRa (SX1262): канали й особисті повідомлення, без інтернету" },

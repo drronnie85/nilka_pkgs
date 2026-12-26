@@ -29,6 +29,7 @@ pkg remove asteroids     # видалити; дані лишаться. Разо
 | `craters` | Карта OSM: тап — вибух, кратер лишається назавжди |
 | `gps` | GPS-приймач (NMEA, UBX): сервіс з даними для всіх застосунків, `require("gps")`, віджет статусбару |
 | `lc` | Lua Commander — двопанельний файловий менеджер для консолі, як mc (команда `lc`; F4 — `nano`) |
+| `man` | Довідка для командного рядка: сторінка на кожну команду (`man ls`), Lua (`man 3 wifi`), пошук (`man -k wifi`) |
 | `meshtastic` | Месенджер Meshtastic через LoRa (потребує `sx1262`): канали, особисті повідомлення з підтвердженням, кирилиця; сервіс і застосунок |
 | `nano` | Текстовий редактор для консолі (команда `nano`) |
 | `recorder` | Диктофон: запис з вбудованого мікрофона у WAV, хвиля, список записів (лише де є мікрофон — Knob) |
@@ -51,6 +52,7 @@ packages/NAME/install.lua   опис пакета (name, version, title, desc, a
 packages/NAME/app/...       -> /usr/apps/NAME (застосунок)
 packages/NAME/bin/...       -> /usr/bin (команди оболонки, у PATH)
 packages/NAME/lib/...       -> /usr/lib (спільні Lua-бібліотеки, у package.path; require з будь-якого скрипта)
+packages/NAME/man/МОВА/      -> /usr/share/man (довідка команд пакета: man/uk/КОМАНДА.md, man/en/КОМАНДА.md)
 packages/NAME/themes/ID/    -> /usr/share/themes/ID (тема інтерфейсу: theme.lua і файли; в install.lua — kind = "theme")
 packages/NAME/statusbar/... -> /usr/share/statusbar (віджети статусбару)
 packages/NAME/widgets/...   -> /usr/share/widgets (віджети робочого столу)
@@ -69,6 +71,7 @@ index.lua                   індекс: return { packages = { {name, version, 
 1. Покласти файли в `packages/NAME/` (збільшити `version` в `install.lua` при зміні).
 2. `python tools/build.py` — перезбирає `pkgs/*.zip` і `index.lua` (архіви відтворювані: незмінний пакет — той самий sha256).
    Дозволи (`@permission` усіх скриптів) і `root` потрапляють в індекс самі.
+   Сторінки пакета `man` кладе `python tools/manpkg.py` з репозиторію nilka (поруч) — не правити їх тут.
 3. Закомітити разом `packages/`, `pkgs/` і `index.lua`.
 
 ## gps — API

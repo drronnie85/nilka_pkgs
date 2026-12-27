@@ -1,5 +1,8 @@
 -- Пакет nilka: GPS. Сервіс gps читає приймач (app/ -> /usr/apps/gps), lib/gps.lua -> /usr/lib — require("gps") для всіх
 -- програм, app/applet.lua — віджет статусбару gps (сам стає праворуч, перед значком модуля розширення).
+-- Без PSRAM (Cardputer) сервіс і віджет самі не вмикаються: ~30 КБ забрали б у решти
+local function full(pkg) return not pkg.has or pkg.has("psram") end
+
 local function place_widget(on)
     if not statusbar or not statusbar.layout then return end -- плата без екрана
     local l = statusbar.layout()
@@ -26,13 +29,13 @@ local function files(pkg)
     assert(pkg.copy("lib", pkg.dirs().lib))
     assert(pkg.applet("applet.lua", "gps"))
     assert(pkg.desktop("gps.lua"))
-    assert(pkg.service("gps", "gps.lua", { args = "--service", restart = "always",
+    assert(pkg.service("gps", "gps.lua", { args = "--service", restart = "always", enabled = full(pkg),
         desc = "GPS receiver" }))
 end
 
 return {
     name = "gps",
-    version = "1.11",
+    version = "1.12",
     title = { en = "GPS", uk = "GPS" },
     desc = { en = "GPS receiver (NMEA, UBX): service with data for all apps, status bar widget",
              uk = "GPS-приймач (NMEA, UBX): сервіс з даними для всіх застосунків, віджет статусбару" },
@@ -41,7 +44,7 @@ return {
     main = "gps.lua",
     install = function(pkg)
         files(pkg)
-        place_widget(true)
+        if full(pkg) then place_widget(true) end
     end,
     upgrade = files, -- розкладку статусбару не чіпаємо: віджет могли перенести або вимкнути
     remove = function() place_widget(false) end,

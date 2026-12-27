@@ -1,7 +1,7 @@
 -- @name    Asteroids
 -- @desc    Classic arcade: shoot the asteroids, don't crash
 -- @author  Andrii "and3rson" Dunai
--- @version 1.5
+-- @version 1.8
 -- @icon    game
 -- @requires screen
 nilka.need_gui() -- графічний: з оболонки — помилка
@@ -248,6 +248,17 @@ function lilka.update(delta)
     end
 end
 
+-- nilka: «натисніть старт» — на 32 вище від низу, а на низькому екрані (Cardputer, 135) — під написом посередині
+local function draw_press_start(above)
+    local img = data.PRESS_START
+    local under = (display.height + above.height) / 2 + 6
+    display.draw_image(
+        img,
+        display.width / 2 - img.width / 2,
+        math.max(display.height - img.height - 32, math.min(under, display.height - img.height - 2))
+    )
+end
+
 --
 -- Цикл малювання гри
 --
@@ -261,11 +272,7 @@ function lilka.draw()
             display.width / 2 - banner.width / 2,
             display.height / 2 - banner.height / 2
         )
-        display.draw_image(
-            data.PRESS_START,
-            display.width / 2 - data.PRESS_START.width / 2,
-            display.height - data.PRESS_START.height - 32
-        )
+        draw_press_start(banner)
 
         -- nilka: звуку поки немає — рядок «Звук: ...» прибрано
     else
@@ -284,11 +291,7 @@ function lilka.draw()
                 display.width / 2 - data.YOU_ARE_DEAD.width / 2,
                 display.height / 2 - data.YOU_ARE_DEAD.height / 2
             )
-            display.draw_image(
-                data.PRESS_START,
-                display.width / 2 - data.PRESS_START.width / 2,
-                display.height - data.PRESS_START.height - 32
-            )
+            draw_press_start(data.YOU_ARE_DEAD)
         end
     end
 

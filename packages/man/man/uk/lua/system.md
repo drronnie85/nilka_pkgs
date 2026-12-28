@@ -28,7 +28,7 @@ for _i, f in ipairs(fs.list("/sd")) do print(f.name, f.dir and "папка" or f
 | `sys.inputs()`, `sys.audio()` | рядком: `"touch, encoder"`, `"i2s, buzzer, vibro"` |
 | `sys.screenshot([path]) -> path \| nil, err` | знімок екрана, типово `~/screenshots/ДАТА_ЧАС.png` |
 | `sys.reboot()` | перезапустити (root) |
-| `sys.factory_reset([keep_wifi]) -> bool` | [скинути](../shell/system.md#скидання) й перезапустити (root) |
+| `os.exec(cmd)` | закінчити скрипт і виконати `cmd` замість нього: пам'ять Lua тоді вже вільна. Лише для команд ОС (`/rom`, `lua --trust`) |
 | `sys.manifest([path]) -> {...} \| nil` | маніфест скрипта, перекладений: `name title desc author version icon config requires runnable fields`; `config` — кількість полів, `fields` — самі поля (`key type label default help unit min max step maxlen options option_labels`) |
 | `sys.app_config([script]) -> {key = "..."}`, `sys.set_app_config(script \| nil, key, value)` | налаштування скрипта рядками / записати одне |
 
@@ -62,7 +62,7 @@ for _i, f in ipairs(fs.list("/sd")) do print(f.name, f.dir and "папка" or f
 ### Що програмі заборонено
 
 Обмеження середовища (щоб скрипт не обійшов права): бібліотеки
-`debug` немає; `load`/`loadfile`/`dofile`/`require` — лише текст (байткод — помилка), C-модулів і `package.loadlib` немає;
+`debug` немає; `load`/`loadfile`/`dofile`/`require` і сам скрипт (застосунок, сервіс, віджет, `lua -e`) — лише текст (байткод — помилка), C-модулів і `package.loadlib` немає;
 `io.input`/`io.output` з іменем файлу — через ту саму перевірку, що й `io.open`; `ui.launch`/`ui.open` — лише застосунки,
 запущені з екрана (`nilka.gui`), або root; `ui.open("text", path)` — лише файл, який скрипт може прочитати. Скрипт працює від імені того, хто його запустив (оболонка —
 користувач сеансу; застосунок з екрана — `nilka`; сервіс — `user=`). Системні дії (`sys.reboot`, `prefs.set/remove/clear`,
@@ -108,7 +108,7 @@ for _i, f in ipairs(fs.list("/sd")) do print(f.name, f.dir and "папка" or f
 
 Керування (через сервіс мережі — як Settings: стан і паролі запам'ятовуються):
 
-- `wifi.enabled()`, `wifi.set_enabled(bool)`;
+- `wifi.enabled()`, `wifi.set_enabled(bool) -> true | nil, причина` (бракує пам'яті — увімкнеться після перезапуску);
 - `wifi.scan() -> {{ssid, rssi, channel, security, secure, saved}...} | nil, err` — блокує до ~10 с;
   у фоні: `wifi.scan_start() -> true | nil, err`, далі `wifi.scan_result()` — список, `nil` (ще шукає) або `false` (помилка);
 - `wifi.hold() -> h` — поки `h` живе (`h:release()` / кінець скрипта), автопідключення не заважає скануванню;

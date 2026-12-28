@@ -1,7 +1,7 @@
 -- @name    Recorder
 -- @desc    Voice recorder: WAV notes from the built-in microphone
 -- @author  nilka
--- @version 1.1
+-- @version 1.5
 -- @icon    icon.png
 -- @requires screen mic
 -- @permission mic "Record your voice"
@@ -24,9 +24,10 @@ local C = ui.colors()
 local RED, GREY, BG = 0xE23438, 0x3A4048, 0x0C0E12
 local FG, DIM = 0xF2F4F6, 0x98A0AA
 
--- Розкладка: круглий — усе по осі, прямокутний — нижче й тісніше
-local L = ROUND and {title = 52, time = 84, wave = 168, wave_h = 64, wave_w = 260, main = 262, r = 40, side = 88}
-                or  {title = 4, time = 26, wave = 106, wave_h = 52, wave_w = W - 24, main = H - 42, r = 32, side = 84}
+-- Розкладка: круглий — усе по осі, прямокутний — нижче й тісніше, низький — ще й дрібніше
+local L = ROUND and {title = 52, time = 84, wave = 168, wave_h = 64, wave_w = 260, main = 262, r = 40, side = 88, side_r = 26, font = 48}
+                or H < 200 and {title = 2, time = 17, wave = 57, wave_h = 18, wave_w = W - 24, main = H - 23, r = 20, side = 60, side_r = 17, font = 28, idle = 32}
+                or  {title = 4, time = 26, wave = 106, wave_h = 52, wave_w = W - 24, main = H - 42, r = 32, side = 84, side_r = 26, font = 48}
 
 local mode = "idle"      -- idle | rec | play
 local rec, voice         -- mic.record / голос audio
@@ -83,7 +84,7 @@ end
 local function start_rec()
   local p = new_path()
   local r, err = mic.record(p, {silence = config.silence, max = config.max * 60})
-  if not r then return say(_(err)) end
+  if not r then return say(_(err), 4) end
   rec, path, bars, paused, mode = r, p, {}, false, "rec"
   message = nil
   screensaver.inhibit(true)
@@ -132,68 +133,20 @@ end
 
 local function play(p)
   stop_play()
+  local wave = waveform(p) -- до звуку: разом вони читають файл повільно
   local v, err = audio.stream(p)
-  if not v then return say(_("Cannot play this file")) end
+  if not v then return say(_(err == "out of memory" and err or "Cannot play this file"), 4) end
   voice, path, length, mode = v, p, seconds_of(p), "play"
-  message = nil
-  bars = waveform(p)
+  message, bars = nil, wave
 end
 
 -- Список -----------------------------------------------------------------------------------------------------
 local function title_of(name) return (name:gsub("%.[wW][aA][vV]$", "")) end
 
-local function item_menu(name) -- -> "play" | "changed" | nil
-  local p, result = DIR .. "/" .. name, nil
-  local m = ui.Menu(title_of(name))
-  m:add("play", _("Play"), clock(seconds_of(p)), function() result = "play" return true end)
-  m:add("edit", _("Rename"), function()
-    local t = ui.input(_("Rename"), title_of(name))
-    t = t and t:gsub('[/\\:*?"<>|]', "-"):gsub("^%s+", ""):gsub("[%s.]+$", "")
-    if not t or t == "" or t == title_of(name) then return end
-    local to = DIR .. "/" .. t .. ".wav"
-    if fs.exists(to) then
-      ui.alert(_("Rename"), _("This name is taken"))
-      return
-    end
-    fs.rename(p, to)
-    result = "changed"
-    return true
-  end)
-  m:add("trash", _("Delete"), function()
-    if ui.ask(_("Delete the recording?"), title_of(name), false) then
-      fs.remove(p)
-      result = "changed"
-      return true
-    end
-  end)
-  m:show()
-  return result
-end
-
 local function list()
-  local m = ui.Menu(_("Recordings"))
-  local chosen
-  local function fill()
-    m:clear()
-    local names = recordings()
-    for _i, name in ipairs(names) do
-      m:add(nil, title_of(name), function(m)
-        local r = item_menu(name)
-        if r == "play" then
-          chosen = DIR .. "/" .. name
-          return true
-        elseif r == "changed" then
-          fill()
-        end
-      end)
-    end
-    if #names == 0 then m:add(nil, _("No recordings yet")) end
-    m:separator()
-    m:add("settings", _("Settings"), function() ui.config() end)
-  end
-  fill()
-  m:show()
-  controller.get_state() -- натиснуте в меню — не нам
+  local chosen = require("modules.list")(DIR, clock, seconds_of, recordings, title_of)
+  package.loaded["modules.list"] = nil
+  collectgarbage()
   if chosen then play(chosen) end
 end
 
@@ -253,7 +206,7 @@ function nilka.update()
       os.exit()
     end
   elseif s.gesture == "tap" then
-    if hit(s.touch.x, s.touch.y, CX + L.side, 26) then
+    if hit(s.touch.x, s.touch.y, CX + L.side, L.side_r) then
       side_action()
     elseif mode == "rec" or hit(s.touch.x, s.touch.y, CX, L.r) then
       if hit(s.touch.x, s.touch.y, CX, L.r) then main_action() end
@@ -311,14 +264,14 @@ function nilka.draw()
     head = title_of(path:match("[^/]+$"))
   end
   if message then head = message end
-  local size = 20
+  local size = H < 200 and 14 or 20
   if display.text_size(head, size) > (ROUND and 220 or W - 16) then size = 14 end
   display.text(head, CX, L.title, message and FG or DIM, size, "center")
 
   if mode == "idle" then
-    display.text(_("Recordings: %d", count), CX, L.wave - 14, DIM, 20, "center")
+    display.text(_("Recordings: %d", count), CX, L.idle or L.wave - 14, DIM, 20, "center")
   else
-    display.text(clock(time), CX, L.time, FG, 48, "center")
+    display.text(clock(time), CX, L.time, FG, L.font, "center")
     draw_wave(progress)
     if mode == "play" then
       display.text(clock(length), CX + L.wave_w // 2 - (ROUND and 4 or 0), L.wave + L.wave_h // 2 + 4, DIM, 14, "right")
@@ -345,7 +298,7 @@ function nilka.draw()
   end
   -- друга кнопка
   local sx = CX + L.side
-  display.fill_circle(sx, y, 26, GREY)
+  display.fill_circle(sx, y, L.side_r, GREY)
   if mode == "idle" then
     sign("list", sx, y, FG, 20)
   elseif mode == "rec" then

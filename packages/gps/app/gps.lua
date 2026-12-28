@@ -5,7 +5,7 @@
 -- @icon icon.png
 -- @requires ext
 -- @permission pins "Read the GPS receiver"
--- @provides gps "GPS coordinates" icon=gps
+-- @provides gps "GPS coordinates" icon=gps config
 -- @config rx pin "RX" need=in help="Our pin wired to the receiver TX"
 -- @config tx pin "TX" need=out help="Our pin wired to the receiver RX. Only needed to switch the protocol"
 -- @config baud select "Baud rate" default=auto options=auto,4800,9600,19200,38400,57600,115200 help="Auto: tries the usual rates until the data makes sense"
@@ -13,8 +13,7 @@
 --
 -- Один скрипт — і застосунок, і сервіс (--service).
 if arg[1] == "--service" then
-  require("serve")()
-  return
+  return require("serve")() -- саме return: код екрана нижче сервіс тоді в пам'яті не тримає
 end
 
 nilka.need_gui()
@@ -32,8 +31,13 @@ end
 
 -- Тут дозволили, а сервіс досі без дозволу — відповідь не зберегли; удруге за цей запуск система не спитає
 local lost_at, hinted
+local function running()
+  local i = service.info(gps.SERVICE)
+  return i and i.running or false
+end
+
 local function check_saved()
-  if gps.read().state ~= "no_perm" or nilka.permission("pins") ~= "granted" then
+  if not running() or gps.read().state ~= "no_perm" or nilka.permission("pins") ~= "granted" then
     lost_at = nil
     return
   end
@@ -90,16 +94,18 @@ local function refresh()
   local u = g.utc
   m:set_value(i_time, u and string.format("%02d:%02d:%02d", u.hour, u.min, u.sec) or "-")
   m:set_value(i_link, g.proto and g.proto:upper() .. " " .. g.baud or g.baud and tostring(g.baud) or "-")
-  m:set_value(i_run, s == "off" and _("off") or _("on"))
+  m:set_value(i_run, running() and _("on") or _("off"))
 end
 
 i_run = m:add("power", _("Service"), "", function()
-  local on = gps.read().state ~= "off"
+  local on = running()
   if not on and not allow() then return end
+  gps.close() -- порт — сервісу
   local ok, res, err = ui.require_admin(on and service.disable or service.enable, gps.SERVICE, true)
   if ok and not res then ui.notify(err or "?", 3000, "error") end
   refresh()
 end)
+if not running() and gps.read().state ~= "no_pin" then allow() end -- читатимемо порт самі
 m.interval = 1000
 m.on_show = refresh
 m.on_tick = function()

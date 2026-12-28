@@ -1,6 +1,6 @@
 -- Пакет nilka: GPS. Сервіс gps читає приймач (app/ -> /usr/apps/gps), lib/gps.lua -> /usr/lib — require("gps") для всіх
 -- програм, app/applet.lua — віджет статусбару gps (сам стає праворуч, перед значком модуля розширення).
--- Без PSRAM (Cardputer) сервіс і віджет самі не вмикаються: ~30 КБ забрали б у решти
+-- Без PSRAM (Cardputer) сервіс і віджет самі не вмикаються: ~60 КБ забрали б у решти. Порт тоді читає бібліотека в самій програмі
 local function full(pkg) return not pkg.has or pkg.has("psram") end
 
 local function place_widget(on)
@@ -35,10 +35,10 @@ end
 
 return {
     name = "gps",
-    version = "1.12",
+    version = "1.13",
     title = { en = "GPS", uk = "GPS" },
-    desc = { en = "GPS receiver (NMEA, UBX): service with data for all apps, status bar widget",
-             uk = "GPS-приймач (NMEA, UBX): сервіс з даними для всіх застосунків, віджет статусбару" },
+    desc = { en = "GPS receiver (NMEA, UBX): library for all apps, status bar widget",
+             uk = "GPS-приймач (NMEA, UBX): бібліотека для всіх застосунків, віджет статусбару" },
     requires = { "ext" },
     author = "nilka",
     main = "gps.lua",

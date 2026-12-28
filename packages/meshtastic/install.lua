@@ -9,7 +9,7 @@ end
 
 return {
     name = "meshtastic",
-    version = "1.1",
+    version = "1.2",
     title = { en = "Meshtastic", uk = "Meshtastic" },
     desc = { en = "Meshtastic messenger over LoRa (SX1262): channels and direct messages, no internet needed",
              uk = "Месенджер Meshtastic через LoRa (SX1262): канали й особисті повідомлення, без інтернету" },

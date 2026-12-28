@@ -79,7 +79,7 @@ return function()
   end
 
   local function configure()
-    ui._reload_config()
+    sys.reload_config()
     local v, r = {}, SX1262.new()
     for _i, k in ipairs(KEYS) do v[#v + 1] = tostring(config[k]) end
     for _i, k in ipairs(PINS) do v[#v + 1] = tostring(r[k]) end

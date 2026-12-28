@@ -24,5 +24,6 @@ return {
   ["microphone is turned off in settings"] = "Мікрофон вимкнено: Параметри → Екран і звук → Звук",
   ["microphone was turned off"] = "Мікрофон вимкнули",
   ["microphone does not respond"] = "Мікрофон не відповідає",
+  ["out of memory"] = "Мало пам'яті: вимкніть WiFi",
   ["no space left"] = "Немає місця",
 }

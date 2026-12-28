@@ -28,16 +28,9 @@ end
 function T:new(state)
     if not state.x then state.x, state.y = to_px(50.44953, 30.52537) end
     state.zoom = state.zoom or 13
-    local o = setmetatable({at = state, missing = {}, zoom_at = -10, ask_at = 0}, T)
-    o:find_gps()
+    local o = setmetatable({at = state, missing = {}, zoom_at = -10, ask_at = 0, gps = require("gps")}, T)
+    if o.gps.read().state ~= "no_pin" then o.gps.text() end -- усе — до першого кадру: без PSRAM мапа забирає вільну пам'ять
     return o
-end
-
--- Бібліотека gps потрібна, лише коли сервіс працює
-function T:find_gps()
-    local i = not self.gps and service.info("gps")
-    if i and (i.running or i.denied) then self.gps = require("gps") end
-    return self.gps
 end
 
 function T:move(dx, dy) -- px екрана
@@ -47,12 +40,11 @@ function T:move(dx, dy) -- px екрана
 end
 
 function T:go_gps()
-    local gps = self:find_gps()
-    local g = gps and gps.read()
-    if g and g.lat then
+    local g = self.gps.read()
+    if g.lat then
         self.at.x, self.at.y = to_px(g.lat, g.lon)
     else
-        ui.notify("GPS: " .. (gps and gps.text() or _("Service is off")))
+        ui.notify("GPS: " .. self.gps.text())
     end
 end
 
@@ -125,7 +117,7 @@ end
 
 function T:draw()
     local a, gps, note, bright = self.at, self.gps, nil, false
-    if gps then
+    if gps.read().state ~= "no_pin" then -- приймача немає — лише мапа
         local lat, lon = gps.position()
         note, bright = lat and string.format("%.5f  %.5f  %d", lat, lon, gps.read().sats or 0) or "GPS: " .. gps.text(), lat
     end
@@ -145,8 +137,8 @@ function T:draw()
         if why == "damaged" or why == "missing" then self.missing[#self.missing + 1] = name end
     end)
 
-    local g = gps and gps.read()
-    if g and g.lat then -- на дрібному масштабі світ повторюється: позначка — на найближчій копії
+    local g = gps.read()
+    if g.lat then -- на дрібному масштабі світ повторюється: позначка — на найближчій копії
         local x, y = to_px(g.lat, g.lon)
         local k = MAX - a.zoom
         cross(CX + (((x - a.x + WORLD // 2) % WORLD - WORLD // 2) >> k), CY + ((y - a.y) >> k), BLACK)

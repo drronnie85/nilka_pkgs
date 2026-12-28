@@ -1,7 +1,7 @@
 -- @name    Tracker
 -- @desc    OSM map with GPS coordinates; tap, A or Start goes to them (connection: GPS app); tiles are cached
 -- @author  Андрій Ситников (drronnie85)
--- @version 3.0
+-- @version 3.1
 -- @icon    gps
 -- @config  tiles text "Tile server" default=https://a.tile.openstreetmap.org/%s.png help="Tile URL; %s is z/x/y"
 -- @requires screen wifi

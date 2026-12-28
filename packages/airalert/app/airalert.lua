@@ -127,7 +127,7 @@ local function serve(base)
   end
 
   while not service.stopping() do
-    ui._reload_config()
+    sys.reload_config()
     if not region or region.id ~= config.region then
       region = core.region(config.region or "")
       st, last, seen, failed, heard = core.new(), nil, nil, false, false
@@ -173,7 +173,7 @@ nilka.need_gui()
 local function save(key, v)
   local ok, err = sys.set_app_config(nil, key, tostring(v))
   if not ok then ui.notify(err or _("Can't write"), 2500, "error") end
-  ui._reload_config()
+  sys.reload_config()
 end
 
 local function read_status() -- -> LEVEL, регіон, райони, від, станом на

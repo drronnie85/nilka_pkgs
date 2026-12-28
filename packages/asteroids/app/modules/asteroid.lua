@@ -21,14 +21,16 @@ function Asteroid:new(x, y, speed_x, speed_y)
     local size = math.random(1, 4)
     local sprite
     if size == 1 then
-        sprite = data.ASTEROID_16_SPRITES[math.random(1, 8)]
+        sprite = data.ASTEROID_16_SPRITE
     elseif size == 2 then
-        sprite = data.ASTEROID_32_SPRITES[math.random(1, 8)]
+        sprite = data.ASTEROID_32_SPRITE
     elseif size == 3 then
-        sprite = data.ASTEROID_48_SPRITES[math.random(1, 8)]
+        sprite = data.ASTEROID_48_SPRITE
     else
-        sprite = data.ASTEROID_64_SPRITES[math.random(1, 8)]
+        sprite = data.ASTEROID_64_SPRITE
     end
+    -- nilka: поворот — свій у кожного, на час його життя: астероїдів не більше 8, а всі повороти разом займали 32 картинки
+    sprite = resources.rotate_image(sprite, math.random(0, 7) * 45, MAGENTA)
     local o = {
         x = x,
         y = y,

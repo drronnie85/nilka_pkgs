@@ -1,7 +1,7 @@
 -- @name    Asteroids
 -- @desc    Classic arcade: shoot the asteroids, don't crash
 -- @author  Andrii "and3rson" Dunai
--- @version 1.8
+-- @version 1.9
 -- @icon    game
 -- @requires screen
 nilka.need_gui() -- графічний: з оболонки — помилка
@@ -102,6 +102,7 @@ function lilka.update(delta)
         -- Якщо гравець натиснув кнопку "Старт", то починаємо гру
         if keyboard.start.just_pressed or keyboard.gesture == "tap" then
             game_state = STATES.IN_GAME
+            data.BANNER = {}
             ship = Ship:new()
             bullets = {}
             asteroids = {}
@@ -243,6 +244,7 @@ function lilka.update(delta)
             -- Якщо гравець мертвий, то він може натиснути кнопку "Старт", щоб почати гру знову
             if keyboard.start.just_pressed or keyboard.gesture == "tap" then
                 game_state = STATES.HELLO
+                ship, bullets, asteroids = nil, {}, {}
             end
         end
     end
@@ -266,13 +268,15 @@ function lilka.draw()
     display.fill_screen(BLACK)
     if game_state == STATES.HELLO then
         -- Виводимо початковий екран
-        local banner = data.BANNER[math.random(1, #data.BANNER)]
-        display.draw_image(
-            banner,
-            display.width / 2 - banner.width / 2,
-            display.height / 2 - banner.height / 2
-        )
-        draw_press_start(banner)
+        local banner = data.banner()
+        if banner then
+            display.draw_image(
+                banner,
+                display.width / 2 - banner.width / 2,
+                display.height / 2 - banner.height / 2
+            )
+        end
+        draw_press_start(banner or data.YOU_ARE_DEAD)
 
         -- nilka: звуку поки немає — рядок «Звук: ...» прибрано
     else
@@ -304,8 +308,15 @@ end
 
 function playsound(melody, sound)
     if sound_mode == SOUND_MODES.Buzzer then
-        buzzer.play_melody(melody, 600)
+        local notes = {}
+        for i, freq in ipairs(melody) do
+            notes[i] = { freq, 8 }
+        end
+        buzzer.play_melody(notes, 600)
     elseif sound_mode == SOUND_MODES.Audio then
-        audio.play(sound)
+        -- nilka: довгий звук без PSRAM читається з файлу; нема на це пам'яті — той самий вибух, але вдвічі нижчий
+        if not audio.play(sound) and sound == data.DEATH_SOUND then
+            audio.play(data.BOOM_SOUND, { speed = 0.5 })
+        end
     end
 end

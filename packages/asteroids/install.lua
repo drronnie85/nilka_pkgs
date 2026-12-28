@@ -1,7 +1,7 @@
 -- Пакет nilka: Asteroids. Типове встановлення: app/ -> /usr/apps/asteroids, ярлик на робочому столі.
 return {
     name = "asteroids",
-    version = "1.8",
+    version = "1.9",
     requires = { "screen" },
     title = { en = "Asteroids", uk = "Астероїди" },
     desc = { en = "Classic arcade: shoot the asteroids, don't crash", uk = "Класична аркада: збивай астероїди й не врізайся" },

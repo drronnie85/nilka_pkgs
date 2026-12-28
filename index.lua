@@ -137,6 +137,18 @@ return {
             sha256 = "f217aa2850d9478e88799fdd2015776d5c4272e468c5202470c6c8153bf6b754",
         },
         {
+            name = "ir",
+            version = "1.0",
+            title = { en = "IR Remote", uk = "ІЧ-пульт" },
+            desc = { en = "Infrared remotes: ready TV remotes, Flipper .ir files, learning (needs a receiver); board pins or the extension module", uk = "Інфрачервоні пульти: готові для телевізорів, файли .ir від Flipper, запис із пульта (треба приймач); піни плати або модуль" },
+            author = "nilka",
+            requires = { "ext" },
+            permissions = { "pins" },
+            file = "pkgs/ir-1.0.zip",
+            size = 16416,
+            sha256 = "c7526ee7693983c2f52dc5f8eddf5db3f207cae4532db662ed477ef62528a077",
+        },
+        {
             name = "lc",
             version = "1.12",
             title = { en = "Lua Commander", uk = "Lua Commander" },

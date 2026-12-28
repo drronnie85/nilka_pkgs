@@ -161,14 +161,14 @@ return {
         },
         {
             name = "man",
-            version = "1.1",
+            version = "1.2",
             title = { en = "Manual", uk = "Довідка man" },
             desc = { en = "Manual pages for the command line and Lua: man ls, man 3 wifi", uk = "Довідка з команд і Lua для командного рядка: man ls, man 3 wifi" },
             author = "nilka",
             permissions = {},
-            file = "pkgs/man-1.1.zip",
-            size = 211427,
-            sha256 = "42ce82edb6b2e56ba68df2d2a8ec300f9b3616f3cb18fc37e63c02cfa77e5039",
+            file = "pkgs/man-1.2.zip",
+            size = 213645,
+            sha256 = "bd6507ad4651bb048901cd2fec08a09f081d79dc28cbbad731d31a35862cde86",
         },
         {
             name = "meshtastic",

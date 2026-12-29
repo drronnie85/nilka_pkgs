@@ -8,7 +8,7 @@ end
 
 return {
     name = "ir",
-    version = "1.0",
+    version = "1.1",
     title = { en = "IR Remote", uk = "ІЧ-пульт" },
     desc = { en = "Infrared remotes: ready TV remotes, Flipper .ir files, learning (needs a receiver); board pins or the extension module",
              uk = "Інфрачервоні пульти: готові для телевізорів, файли .ir від Flipper, запис із пульта (треба приймач); піни плати або модуль" },

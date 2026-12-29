@@ -203,7 +203,7 @@ end
 -- gap — пауза, що завершує кадр; min — коротші за це імпульси вважати глітчем.
 function cc1101:capture(opts)
   opts = opts or {}
-  local durs, first = ext.pulse_capture(self.gdo0, {
+  local durs, first = ext.pulse_in(self.gdo0, {
     gap = opts.gap or 8000, min = opts.min or 100, timeout = opts.timeout or 5000, max = opts.max or 512,
   })
   if not durs then self.err = ext.error() end

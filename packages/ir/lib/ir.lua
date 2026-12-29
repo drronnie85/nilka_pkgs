@@ -181,7 +181,7 @@ end
 -- Прийняти один кадр: код (розпізнаний або сирий); nil, nil — за timeout мс нічого; nil, помилка
 function Dev:receive(o)
   if not self.rx then return nil, "no IR receiver pin" end
-  local d, first = ext.pulse_capture(self.rx, {timeout = o and o.timeout or 5000, gap = GAP, min = 100})
+  local d, first = ext.pulse_in(self.rx, {timeout = o and o.timeout or 5000, gap = GAP, min = 100})
   if not d then return nil, ext.error() end
   if first == 1 then table.remove(d, 1) end -- вихід приймача: 0 — є сигнал
   if #d % 2 == 0 then d[#d] = nil end

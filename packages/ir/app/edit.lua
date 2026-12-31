@@ -1,9 +1,9 @@
--- Рідші дії «ІЧ-пульта»: запис з пульта, ручний код, зміна кнопки, імпорт .ir. Окремо від remote.lua, щоб код був у пам'яті
+-- Рідші дії «ІЧ-пульта»: запис з пульта, ручний код, зміна кнопки, імпорт .ir. Окремо від menus.lua, щоб код був у пам'яті
 -- лише на час дії (без PSRAM кожні 10 КБ — помітні).
 
 local ir = require("ir")
 
-return function(app)
+return function(app, action, ...)
 local fail, send, save, settings, device = app.fail, app.send, app.save, app.settings, app.device
 local E = {}
 
@@ -85,7 +85,7 @@ function E.button_actions(r, b)
   m:add("refresh", _("Learn again"), function()
     local code = E.listen(b.name)
     if code then
-      for _i, k in ipairs{"protocol", "address", "command", "frequency", "duty", "data"} do b[k] = code[k] end
+      for _i, k in ipairs{"protocol", "address", "command", "frequency", "duty", "data", "file", "raw"} do b[k] = code[k] end
       save(r)
       return true
     end
@@ -115,7 +115,7 @@ function E.import(path, name)
   if not list then return fail(_(err)) end
   local good = {}
   for _i, b in ipairs(list) do
-    if b.data or b.protocol and ir.encode(b) then good[#good + 1] = b end
+    if b.data or b.raw or b.protocol and ir.encode(b) then good[#good + 1] = b end
   end
   if #good == 0 then return fail(_("No supported signals in this file")) end
   if #good < #list then ui.notify(_("Skipped: %d", #list - #good), 4000) end
@@ -123,5 +123,5 @@ function E.import(path, name)
   if save(good) then return good.name end
 end
 
-return E
+return E[action](...)
 end

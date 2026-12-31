@@ -1,25 +1,46 @@
 -- @name    IR Remote
--- @desc    Infrared remotes: ready TV remotes, .ir files, learning from a real remote
+-- @desc    Infrared remotes: TV buttons on the screen, .ir files from Flipper-IRDB, learning from a real remote
 -- @author  nilka
--- @version 1.0
+-- @version 1.2
 -- @icon    icon.png
--- @requires ext
+-- @requires screen ext
 -- @permission pins "Drive the IR transmitter and receiver"
+-- @permission files "Read the Flipper-IRDB remotes in /sd/irdb"
 -- @config  tx pin "Transmitter" need=out default="" help="IR LED pin. Empty: the built-in LED, if the board has one"
 -- @config  rx pin "Receiver" need=in default="" help="Output of an IR receiver such as VS1838B. Needed only to learn"
 -- @config  repeats number "Send repeats" default=1 min=1 max=10 help="How many times a code is transmitted per press"
 --
--- Пульт — файл .ir (формат Flipper Zero) у даних застосунку: тап по кнопці одразу її передає, довгий тап — дії. Протоколи,
--- файли й піни — бібліотека ir (/usr/lib/ir.lua).
+-- Пульт — файл .ir (формат Flipper Zero) у даних застосунку. Одразу відкривається останній: кнопки малює pad.lua, що є що у файлі — каже
+-- roles.lua, решта — меню (menus.lua), воно ж головний екран: «Назад» з пульта — туди, з нього — вихід. Без PSRAM пам'яті ледь вистачає, тож модулі живуть, лише поки потрібні: на час меню — без екрана пульта. Дотик: тап по кнопці, утримання — повтор, змах убік — сторінка, кільце — гучність або канали.
+-- Клавіатура: клавіші підписані на екрані. Кнопки Лілки: хрестовина, A — OK, C / D — гучність, Select — курсор по решті, Start — меню.
 
 nilka.need_gui()
+nilka.fps = 25
+nilka.fullscreen = true
+nilka.capture_back = true
+nilka.spin_gestures = false
 
-local DIR = fs.data_dir() .. "/remotes"
-local READY = "/usr/apps/ir/remotes"
+collectgarbage("incremental", 115, 200) -- прибирати часто: типово купа росте вдвічі, а без PSRAM стільки немає
 
-local function fail(text) ui.notify(text, 4000, "error") end
+state = state or {}
 
-local function names_in(dir)
+local app = {DIR = fs.data_dir() .. "/remotes"}
+local pad, input              -- екран і ввід: {функція(стан контролера), ...}; nil — ще не потрібні або відкрито меню
+local name, roles             -- відкритий пульт: назва файлу і {роль = кнопка}
+local kb                      -- є клавіатура
+local dirty = true
+local queue = {}              -- що передати: {роль, held}
+local hot, hot_until          -- роль, що світиться
+local message, message_until
+local sent                    -- останній код, рядком
+
+local REPEAT = {volup = true, voldn = true, chup = true, chdn = true, up = true, down = true, left = true, right = true, rew = true, ff = true}
+local ELSE = {play = "pause", pause = "play", back = "exit", exit = "back", home = "menu", menu = "home", list = "guide", guide = "list"}
+
+function app.redraw() dirty = true end
+function app.fail(text) ui.notify(text, 4000, "error") end
+
+function app.names_in(dir)
   local out = {}
   for _i, e in ipairs(fs.list(dir) or {}) do
     local n = not e.dir and e.name:match("^(.+)%.ir$")
@@ -29,152 +50,151 @@ local function names_in(dir)
   return out
 end
 
-local function path_of(name) return DIR .. "/" .. name .. ".ir" end
+function app.path_of(n) return app.DIR .. "/" .. n .. ".ir" end
 
--- Вільна назва файлу пульта: "TV", "TV 2"...
-local function free_name(name)
-  name = name:gsub('[/\\:*?"<>|]', " "):match("^%s*(.-)%s*$")
-  if name == "" then name = _("Remote") end
-  local try, n = name, 1
-  while fs.exists(path_of(try)) do
-    n = n + 1
-    try = name .. " " .. n
-  end
-  return try
-end
-
--- Передача -------------------------------------------------------------------------------------------------
-
--- Бібліотека й піни — з першою потребою: список пультів показується й без них
 local dev
-local function device()
-  dev = dev or require("ir").open()
+function app.device()
+  if not dev then
+    collectgarbage()
+    dev = require("ir").open()
+    collectgarbage() -- після розбору модулів — сміття на кілька КБ
+  end
   return dev
 end
 
-local function send(b)
-  local ok, err = device():send(b, tonumber(config.repeats))
-  if not ok then fail(_(err or "Send failed")) end
-end
-
-local function settings()
-  if ui.config() then dev = nil end
-end
-
-local function save(r)
-  local ok, err = require("ir_file").save(path_of(r.name), r)
-  if not ok then fail(_("Could not save") .. ": " .. tostring(err)) end
+function app.send(b, held)
+  local ok, err = app.device():send(b, tonumber(config.repeats), held)
+  if not ok then app.fail(_(err or "Send failed")) end
   return ok
 end
 
--- Дія з edit.lua: код живе в пам'яті, доки вона триває
-local function edit(name, ...)
+function app.settings()
+  if ui.config() then dev = nil end
+end
+
+local function forget(module)
+  package.loaded[module] = nil
   collectgarbage()
-  local r = require("edit"){fail = fail, send = send, save = save, settings = settings, device = device, free_name = free_name}[name](...)
-  package.loaded.edit = nil
+end
+
+-- Усе, що довантажили передача й дії меню: перед меню, вибором пульта й новим екраном пам'ять потрібніша
+function app.tidy()
+  dev = nil
+  for _i, m in ipairs{"ir", "ir_file", "ir_bits", "ir_distance", "ir_decode", "roles", "find", "edit"} do package.loaded[m] = nil end
   collectgarbage()
-  return r
 end
 
--- Пульт ----------------------------------------------------------------------------------------------------
+local function say(text) message, message_until, dirty = text, sys.millis() + 1500, true end
 
-local function open_remote(name)
-  local r, err = require("ir_file").load(path_of(name))
-  if not r then return fail(_(err)) end
-  r.name = name
-  local m = ui.Menu(name)
-  local build
-  local function change(fn)
-    return function()
-      if fn() ~= false then build() end
-    end
-  end
-  function build()
-    local sel = m:selected()
-    m:clear()
-    for _i, b in ipairs(r) do
-      local i = m:add("play", b.name, function() send(b) end)
-      m:get(i).button = b
-    end
-    m:separator()
-    m:add("refresh", _("Learn a button"), change(function() edit("add_button", r, edit("listen", _("New button"))) end))
-    m:add("plus", _("Enter a code"), change(function() edit("add_button", r, edit("manual")) end))
-    m:add("edit", _("Rename remote"), function()
-      local to = ui.input(_("Name"), r.name)
-      if to and to ~= "" and to ~= r.name then
-        to = free_name(to)
-        if os.rename(path_of(r.name), path_of(to)) then return true end
-        fail(_("Could not save"))
-      end
-    end)
-    m:add("trash", _("Delete remote"), function()
-      if ui.ask(_("Delete this remote?"), r.name, false) then
-        os.remove(path_of(r.name))
-        return true
-      end
-    end)
-    if sel then m:select(math.min(sel, m:count())) end
-  end
-  m.on_menu = function(m, i)
-    local it = m:get(i)
-    if it and it.button then
-      if edit("button_actions", r, it.button) then
-        m:move(i)
-      else
-        build()
-      end
-    end
-  end
-  m.on_move_end = function(m)
-    local n = 0
-    for i = 1, m:count() do
-      local b = m:get(i).button
-      if b then
-        n = n + 1
-        r[n] = b
-      end
-    end
-    save(r)
-    build()
-  end
-  build()
-  m:show()
+local function button(role) return roles[role] or roles[ELSE[role]] end
+
+-- Файл пульта -> ролі; кнопки без ролі тут не потрібні (вони — в меню «Усі кнопки»)
+local function open(n)
+  name = nil
+  if not n or not fs.exists(app.path_of(n)) then return end
+  local list, err = require("ir_file").load(app.path_of(n))
+  forget("ir_file")
+  if not list then return app.fail(_(err)) end
+  collectgarbage()
+  name, roles, state.remote, sent = n, require("roles")(list), n, nil
+  forget("roles")
+  say(n)
 end
 
--- Меню закриваються до того, як діяти: пульт відкривається просто над списком
-local function add_remote()
-  local how = ui.menu(_("Add a remote"), {_("Ready for a TV"), _("From an .ir file"), _("Empty")})
-  if how == 1 then
-    local list = names_in(READY)
-    local i = ui.menu(_("Ready for a TV"), list)
-    return i and edit("import", READY .. "/" .. list[i] .. ".ir", list[i])
-  elseif how == 2 then
-    local p = ui.pick_file(_("From an .ir file"), nil, {"ir"})
-    return p and edit("import", p, p:match("([^/]+)%.%w+$"))
-  elseif how == 3 then
-    local name = ui.input(_("Name"), "")
-    if not name or name == "" then return end
-    name = free_name(name)
-    return save{name = name} and name
+local function layout()
+  pad, input = nil, nil
+  collectgarbage()
+  local caps = controller.caps()
+  kb = keyboard.connected() and true or false
+  pad = require("pad")
+  package.loaded.pad = nil
+  pad.build(kb, caps.keys and not kb)
+  input = {}
+  for _i, m in ipairs{kb and "keys" or "", caps.touch and "touch" or "", caps.keys and not kb and "buttons" or ""} do
+    if m ~= "" then
+      input[#input + 1] = require("input_" .. m)(app, pad, REPEAT)
+      forget("input_" .. m)
+    end
+  end
+  dirty = true
+end
+
+local function menu()
+  pad, input, roles, queue, hot = nil, nil, nil, {}, nil
+  if display.release then display.release() end -- кадр: меню накриє його цілком
+  app.tidy()
+  local n = require("menus")(app, name)
+  package.loaded.menus = nil
+  sys.sleep(150) -- екран меню віддає свої ~11 КБ, лише коли його вже не видно
+  app.tidy()
+  open(n)
+  if not name then os.exit() end
+  layout()
+  while kb and keyboard.read() do end -- клавіша, що закрила меню, — не для пульта
+end
+
+-- Натиснули: held — утримання, автоповтор
+function app.press(role, held)
+  if not pad then return end
+  if role == "@menu" then
+    if not held then menu() end
+  elseif role == "@enc" then
+    if not held then state.channel = not state.channel end
+    dirty = true
+  elseif not button(role) then
+    if not held then say(_("Not on this remote")) end
+  elseif not held or REPEAT[role] and #queue == 0 then
+    if #queue < 6 then queue[#queue + 1] = {role, held} end
+    hot, hot_until, dirty = role, sys.millis() + 180, true -- спершу видно, тоді передається
   end
 end
 
-fs.mkdir(DIR)
-local main = ui.Menu(_("IR Remote"))
-main.on_show = function(m)
-  local sel = m:selected()
-  m:clear()
-  local list = names_in(DIR)
-  for _i, name in ipairs(list) do
-    m:add("folder", name, function() open_remote(name) end)
-  end
-  if #list > 0 then m:separator() end
-  m:add("plus", _("Add a remote"), function()
-    local name = add_remote()
-    if name then open_remote(name) end
-  end)
-  m:add("settings", _("Settings"), settings)
-  if sel then m:select(math.min(sel, m:count())) end
+local function transmit()
+  local q = table.remove(queue, 1)
+  if not q then return end
+  local b = button(q[1])
+  if app.send(b, q[2]) then sent = b.protocol and b.name .. " " .. b.protocol or b.name end
+  collectgarbage()
+  hot, hot_until, dirty = q[1], sys.millis() + 180, true
 end
-main.on_show(main)
-main:show()
+
+function nilka.init()
+  fs.mkdir(app.DIR)
+  open(state.remote)
+  if not name then open(app.names_in(app.DIR)[1]) end
+  if name then layout() end
+end
+
+function nilka.update()
+  if not name then return menu() end -- перший запуск: одразу «Додати пульт»
+  transmit()
+  if (keyboard.connected() and true or false) ~= kb then layout() end
+  local now = sys.millis()
+  if hot and now > hot_until then hot, dirty = nil, true end
+  if message and now > message_until then message, dirty = nil, true end
+  local s = controller.get_state()
+  if s.home and not s.c.pressed and not s.c.just_pressed then os.exit() end -- C на Лілці — теж «додому»
+  if s.back then -- назад: курсор -> пульт -> меню з усіма пультами -> вихід
+    if not pad.focus then return menu() end
+    pad.focus, pad.page, dirty = nil, 1, true
+    return
+  end
+  for _i, f in ipairs(input) do
+    f(s)
+    if not pad or not input then return end
+  end
+  if s.rotate ~= 0 then
+    local up = s.rotate > 0
+    for _i = 1, math.min(3, math.abs(s.rotate)) do
+      app.press(state.channel and (up and "chup" or "chdn") or up and "volup" or "voldn")
+    end
+  end
+end
+
+local drawn = 0
+function nilka.draw()
+  local now = sys.millis()
+  if not pad or not dirty and now - drawn < 1000 then return end
+  dirty, drawn = false, now
+  pad.draw{has = button, hot = hot, name = name, sent = sent, message = message, channel = state.channel, focus = pad.focus}
+end

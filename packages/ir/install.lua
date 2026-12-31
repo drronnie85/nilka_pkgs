@@ -8,11 +8,11 @@ end
 
 return {
     name = "ir",
-    version = "1.1",
+    version = "1.2",
     title = { en = "IR Remote", uk = "ІЧ-пульт" },
-    desc = { en = "Infrared remotes: ready TV remotes, Flipper .ir files, learning (needs a receiver); board pins or the extension module",
-             uk = "Інфрачервоні пульти: готові для телевізорів, файли .ir від Flipper, запис із пульта (треба приймач); піни плати або модуль" },
-    requires = { "ext" },
+    desc = { en = "Infrared remotes: TV buttons on the screen, Flipper-IRDB .ir files, learning (needs a receiver); board pins or the extension module",
+             uk = "Інфрачервоні пульти: кнопки телевізора на екрані, файли .ir з Flipper-IRDB, запис із пульта (треба приймач); піни плати або модуль" },
+    requires = { "screen", "ext" },
     author = "nilka",
     main = "remote.lua",
     install = files,

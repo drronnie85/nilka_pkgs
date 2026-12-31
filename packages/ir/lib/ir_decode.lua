@@ -40,13 +40,24 @@ local function read_bits(l, pos, n, one)
 end
 
 return function(d, DISTANCE, SIRC)
-  local b = read_distance(d, DISTANCE.nec)
+  local b = read_distance(d, DISTANCE.nec42)
+  if b then
+    local a, c = b[1] | b[2] << 8 | b[3] << 16 | (b[4] & 3) << 24, b[4] >> 2 | b[5] << 6 | b[6] << 14
+    if a & 0x1FFF == ~(a >> 13) & 0x1FFF and c & 0xFF == inv(c >> 8) then return {protocol = "NEC42", address = a & 0x1FFF, command = c & 0xFF} end
+    return {protocol = "NEC42ext", address = a, command = c}
+  end
+  b = read_distance(d, DISTANCE.nec)
   if b then
     if b[1] == inv(b[2]) and b[3] == inv(b[4]) then return {protocol = "NEC", address = b[1], command = b[3]} end
     return {protocol = "NECext", address = b[1] | b[2] << 8, command = b[3] | b[4] << 8}
   end
   b = read_distance(d, DISTANCE.samsung)
   if b and b[1] == b[2] and b[3] == inv(b[4]) then return {protocol = "Samsung32", address = b[1], command = b[3]} end
+  b = read_distance(d, DISTANCE.rca)
+  if b then
+    local v = b[1] | b[2] << 8 | b[3] << 16
+    if v & 0xFFF == ~(v >> 12) & 0xFFF then return {protocol = "RCA", address = v & 15, command = v >> 4 & 0xFF} end
+  end
   b = read_distance(d, DISTANCE.kaseikyo)
   if b and b[6] == b[3] ~ b[4] ~ b[5] then
     return {protocol = "Kaseikyo", address = (b[5] >> 6) << 24 | b[2] << 16 | b[1] << 8 | (b[3] >> 4) << 4 | b[4] & 15,

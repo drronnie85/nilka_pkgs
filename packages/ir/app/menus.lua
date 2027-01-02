@@ -106,10 +106,13 @@ end
 
 -- -> назва нового пульта | nil
 local function add()
-  local how = ui.menu(_("Add a remote"), {_("Ready for a TV"), _("From an .ir file"), _("Empty")})
+  local how = ui.menu(_("Add a remote"), {_("Ready-made"), _("From an .ir file"), _("Empty")})
   if how == 1 then
-    local path, name = once("find")
-    return path and edit("import", path, name)
+    local tmp = fs.cache_dir() .. "/irdb"
+    local path, name = once("find", tmp)
+    path = path and edit("import", path, name)
+    fs.remove_all(tmp)
+    return path
   elseif how == 2 then
     local p = ui.pick_file(_("From an .ir file"), nil, {"ir"})
     return p and edit("import", p, p:match("([^/]+)%.%w+$"))
@@ -133,7 +136,7 @@ end
 
 -- Головне меню; open — відкритий пульт або nil. -> назва пульта, який показати | nil — вихід («Назад»)
 local function main(open)
-  local m, adding, chosen = ui.Menu(_("IR Remote")), false, nil
+  local m, after, chosen = ui.Menu(_("IR Remote")), nil, nil
   local first = true
   m.on_show = function(m)
     local sel = m:selected()
@@ -153,11 +156,14 @@ local function main(open)
     end
     first = false
     m:add("plus", _("Add a remote"), function()
-      adding = true -- додавати — коли меню вже закрите: пам'яті на підбір треба багато
+      after = add -- далі — коли меню вже закрите: пам'яті треба багато (вибір піна — теж)
       return true
     end)
     if open then m:add("trash", _("Delete remotes"), delete_some) end
-    m:add("settings", _("Settings"), app.settings)
+    m:add("settings", _("Settings"), function()
+      after = app.settings
+      return true
+    end)
     if sel then m:select(math.min(sel, m:count())) end
   end
   m.on_menu = function(m, i) -- меню пункту: лише цей пульт
@@ -174,10 +180,10 @@ local function main(open)
   end
   m.on_show(m)
   m:show()
-  if not adding then return chosen end
+  if not after then return chosen end
   m = nil
   app.tidy()
-  local name = add()
+  local name = after()
   app.tidy()
   if name then return name end
   return main(open)

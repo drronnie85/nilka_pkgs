@@ -1,11 +1,12 @@
 -- @name    IR Remote
--- @desc    Infrared remotes: TV buttons on the screen, .ir files from Flipper-IRDB, learning from a real remote
+-- @desc    Infrared remotes: TV buttons on the screen, 2000 ready ones from Flipper-IRDB, learning from a real remote
 -- @author  nilka
 -- @version 1.2
 -- @icon    icon.png
 -- @requires screen ext
 -- @permission pins "Drive the IR transmitter and receiver"
--- @permission files "Read the Flipper-IRDB remotes in /sd/irdb"
+-- @permission files "Keep the remote database on the SD card"
+-- @permission net "Download the remote database"
 -- @config  tx pin "Transmitter" need=out default="" help="IR LED pin. Empty: the built-in LED, if the board has one"
 -- @config  rx pin "Receiver" need=in default="" help="Output of an IR receiver such as VS1838B. Needed only to learn"
 -- @config  repeats number "Send repeats" default=1 min=1 max=10 help="How many times a code is transmitted per press"
